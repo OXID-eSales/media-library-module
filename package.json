@@ -27,7 +27,8 @@
     "vitest": "^4.1.11"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.di.config.js",
+    "build:di": "vite build --config vite.di.config.js",
     "watch": "vite build --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint node_build/js",
