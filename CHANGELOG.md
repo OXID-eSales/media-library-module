@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   - `DragDropHandlerInterface` - replaces `dragDropHandler.js`
   - `DataStoreInterface` - registered in the DI container, so all classes share one instance
 - JS unit tests (Vitest) and the npm scripts `typecheck`, `lint`, `test` and `test:coverage`
+- Shared DI runtime based on `tsyringe`, so admin modules can use one DI container
+  - Built separately into `out/di/js/di.min.js`, together with `reflect-metadata`
+  - Import map template `@ddoemedialibrary/di/importmap.html.twig`, mapping `tsyringe` to the shared runtime. Every page loading scripts which import `tsyringe` has to include it before the first module script
+- The main media library template includes the import map, so the media library can use the shared DI container
 
 ### Changed
 - Drop usage of deprecated shop `Request` class from module Request service
@@ -29,6 +33,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `LanguageInterface::getLanguageStringsArray()` replaced by `getAdminLanguageStringsArray()` - it returns the admin translations of the current template language
 - The media library JS loads its translations from the `GET /api/oeml-admin-translations` route, `window.i18n` is only used as a fallback
 - The media dialog no longer sends the parameters the shop ignores: `file`, `folder` and `thumb` on `movefile`, `folderid` on `remove`
+- `tsyringe` is not bundled into the media library scripts anymore, it is loaded from the shared runtime via the import map
+- `npm run build` builds the DI runtime as well, `npm run build:di` builds only the DI runtime
 
 ### Deprecated
 - `MediaLangJs` controller (`ddoelangjs`) - use the `GET /api/oeml-admin-translations` route instead
@@ -257,7 +263,7 @@ Module extracted from wysiwyg module, and used by it now
 - Thumbnails are generated on demand and the type of thumbnail file is matching the original image type
 - Alternative image directory setting renamed to fit its functionality: Alternative image URL
 
-[7.0.0]: https://github.com/OXID-eSales/media-library-module/compare/b-7.6.x..b-7.7.x
+[7.0.0]: https://github.com/OXID-eSales/media-library-module/compare/v6.0.0..b-7.7.x
 [6.0.0]: https://github.com/OXID-eSales/media-library-module/compare/v5.2.0..v6.0.0
 [5.2.0]: https://github.com/OXID-eSales/media-library-module/compare/v5.1.0..v5.2.0
 [5.1.0]: https://github.com/OXID-eSales/media-library-module/compare/v5.0.0..v5.1.0
