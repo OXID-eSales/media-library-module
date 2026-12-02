@@ -3,7 +3,6 @@
  * See LICENSE file for license details.
  */
 
-import 'reflect-metadata';
 import '../../scss/base.scss'
 import { Modal } from "bootstrap";
 import { ddh } from './Ddh.ts';

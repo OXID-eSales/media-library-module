@@ -3,7 +3,6 @@
  * See LICENSE file for license details.
  */
 
-import 'reflect-metadata';
 import {container} from 'tsyringe';
 
 import './settings/services.ts';
