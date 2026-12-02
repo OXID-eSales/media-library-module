@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `LanguageInterface::getLanguageStringsArray()` replaced by `getAdminLanguageStringsArray()` - it returns the admin translations of the current template language
 - The media library JS loads its translations from the `GET /api/oeml-admin-translations` route, `window.i18n` is only used as a fallback
 - The media dialog no longer sends the parameters the shop ignores: `file`, `folder` and `thumb` on `movefile`, `folderid` on `remove`
-- `tsyringe` is not bundled into the media library scripts anymore, it is loaded from the shared runtime via the import map
+- `tsyringe` and `reflect-metadata` are not bundled into the media library scripts anymore, they are loaded from the shared runtime via the import map
 - `npm run build` builds the DI runtime as well, `npm run build:di` builds only the DI runtime
 
 ### Deprecated
