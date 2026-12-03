@@ -11,6 +11,7 @@ namespace OxidEsales\MediaLibrary\Media\DataType;
 
 use OxidEsales\MediaLibrary\Image\DataTransfer\ImageSize;
 use OxidEsales\MediaLibrary\Image\DataTransfer\ImageSizeInterface;
+use Symfony\Component\Filesystem\Path;
 
 class Media implements MediaInterface
 {
@@ -56,6 +57,11 @@ class Media implements MediaInterface
     public function getFileName(): string
     {
         return $this->fileName;
+    }
+
+    public function getPath(): string
+    {
+        return Path::join($this->folderName, $this->fileName);
     }
 
     public function getOxid(): string

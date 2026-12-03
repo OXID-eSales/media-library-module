@@ -12,9 +12,10 @@ export interface DragDropHandlerInterface {
     makeMovable(item: HTMLElement): void;
 
     /**
-     * Makes the element a drop target that moves dropped files to the root folder.
+     * Makes the element a drop target that moves dropped files to the parent folder.
+     * An empty parent folder id is the root folder.
      */
-    makeRootFolderDropTarget(target: HTMLElement): void;
+    makeParentFolderDropTarget(target: HTMLElement, parentFolderId: string): void;
 
     /**
      * Moves the file into the folder and removes it from the list on success.

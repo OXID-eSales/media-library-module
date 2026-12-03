@@ -12,6 +12,8 @@ namespace OxidEsales\MediaLibrary\Media\Service;
 use OxidEsales\EshopCommunity\Internal\Transition\Adapter\ShopAdapterInterface;
 use OxidEsales\MediaLibrary\Media\Exception\MediaDeletionErrorException;
 use OxidEsales\MediaLibrary\Media\Exception\MediaNotFoundException;
+use OxidEsales\MediaLibrary\Media\DataType\MediaInterface;
+use OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Repository\MediaRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Settings\FallbackMediaSettingsInterface;
 
@@ -23,6 +25,7 @@ class FallbackMediaDeletionPolicyService implements MediaDeletionPolicyServiceIn
     public function __construct(
         private readonly FallbackMediaSettingsInterface $fallbackMediaSettings,
         private readonly MediaRepositoryInterface $mediaRepository,
+        private readonly FolderPathRepositoryInterface $folderPathRepository,
         private readonly ShopAdapterInterface $shopAdapter,
     ) {
     }
@@ -35,7 +38,10 @@ class FallbackMediaDeletionPolicyService implements MediaDeletionPolicyServiceIn
             return;
         }
 
-        $fallbackFolderId = $this->getFallbackMediaFolderId($fallbackMediaId);
+        $fallbackFolderIds = array_map(
+            fn (MediaInterface $folder): string => $folder->getOxid(),
+            $this->folderPathRepository->getFolderChain($this->getFallbackMediaFolderId($fallbackMediaId))
+        );
 
         foreach ($ids as $mediaId) {
             if ($mediaId === $fallbackMediaId) {
@@ -44,7 +50,7 @@ class FallbackMediaDeletionPolicyService implements MediaDeletionPolicyServiceIn
                 );
             }
 
-            if ($fallbackFolderId !== '' && $mediaId === $fallbackFolderId) {
+            if (in_array($mediaId, $fallbackFolderIds, true)) {
                 throw new MediaDeletionErrorException(
                     sprintf($this->shopAdapter->translateString(self::IDENT_FALLBACK_MEDIA_FOLDER), $mediaId)
                 );

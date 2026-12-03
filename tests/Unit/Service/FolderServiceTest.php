@@ -11,6 +11,7 @@ namespace OxidEsales\MediaLibrary\Tests\Unit\Service;
 
 use OxidEsales\EshopCommunity\Internal\Transition\Adapter\ShopAdapterInterface;
 use OxidEsales\MediaLibrary\Media\DataType\Media as MediaDataType;
+use OxidEsales\MediaLibrary\Media\DataType\MediaInterface;
 use OxidEsales\MediaLibrary\Media\Repository\MediaRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Service\MediaResourceInterface;
 use OxidEsales\MediaLibrary\Service\FileSystemServiceInterface;
@@ -74,6 +75,54 @@ class FolderServiceTest extends TestCase
         );
 
         $this->assertEquals($newMediaItem, $sut->createCustomDir($newFolderName));
+    }
+
+    #[Test]
+    public function createCustomDirInParentFolder(): void
+    {
+        $parentFolderId = uniqid('parentFolderId');
+        $parentFolderPath = uniqid('top') . '/' . uniqid('parent');
+        $mediaRepositorySpy = $this->createMock(MediaRepositoryInterface::class);
+        $mediaRepositorySpy->method('getMediaById')
+            ->with($parentFolderId)
+            ->willReturn($this->createConfiguredStub(MediaInterface::class, ['getPath' => $parentFolderPath]));
+
+        $namingServiceStub = $this->createStub(NamingServiceInterface::class);
+        $namingServiceStub->method('sanitizeFilename')->willReturnArgument(0);
+        $namingServiceStub->method('getUniqueFilename')->willReturnArgument(0);
+
+        $mediaResourceStub = $this->createStub(MediaResourceInterface::class);
+        $mediaResourceStub->method('getPathToMediaFiles')
+            ->willReturnCallback(fn (string $folderName) => 'mediaPath/' . $folderName);
+
+        $shopAdapterStub = $this->createConfiguredStub(ShopAdapterInterface::class, [
+            'generateUniqueId' => $newFolderId = uniqid('newFolderId'),
+        ]);
+
+        $folderName = uniqid('folder');
+        $fileSystemServiceSpy = $this->createMock(FileSystemServiceInterface::class);
+        $fileSystemServiceSpy->expects($this->once())
+            ->method('ensureDirectory')
+            ->with('mediaPath/' . $parentFolderPath . '/' . $folderName);
+
+        $expectedFolder = new MediaDataType(
+            oxid: $newFolderId,
+            fileName: $folderName,
+            fileType: 'directory',
+            folderId: $parentFolderId,
+            folderName: $parentFolderPath,
+        );
+        $mediaRepositorySpy->expects($this->once())->method('addMedia')->with($expectedFolder);
+
+        $sut = $this->getSut(
+            mediaResource: $mediaResourceStub,
+            namingService: $namingServiceStub,
+            mediaRepository: $mediaRepositorySpy,
+            fileSystemService: $fileSystemServiceSpy,
+            shopAdapter: $shopAdapterStub,
+        );
+
+        $this->assertEquals($expectedFolder, $sut->createCustomDir($folderName, $parentFolderId));
     }
 
     private function getSut(

@@ -28,6 +28,7 @@ class PreloadMediaRepository implements PreloadMediaRepositoryInterface
         private readonly QueryBuilderFactoryInterface $queryBuilderFactory,
         private readonly MediaFactoryInterface $mediaFactory,
         private readonly LanguageInterface $language,
+        private readonly FolderPathRepositoryInterface $folderPathRepository,
     ) {
     }
 
@@ -64,9 +65,8 @@ class PreloadMediaRepository implements PreloadMediaRepositoryInterface
 
         $queryBuilder = $this->queryBuilderFactory->create();
         $queryBuilder
-            ->select('m.*', 'j.DDFILENAME as FOLDERNAME', 't.OXALTSHORTTEXT')
+            ->select('m.*', 't.OXALTSHORTTEXT')
             ->from('ddmedia', 'm')
-            ->leftJoin('m', 'ddmedia', 'j', "j.OXID = m.DDFOLDERID AND m.DDFOLDERID <> ''")
             ->leftJoin('m', 'ddmedia_translations', 't', 't.OXOBJECTID = m.OXID AND t.OXLANGUAGEID = :OXLANGUAGEID')
             ->where('m.OXID IN (:OXIDLIST)')
             ->setParameter('OXLANGUAGEID', $this->language->getBaseLanguage())
@@ -77,8 +77,15 @@ class PreloadMediaRepository implements PreloadMediaRepositoryInterface
 
         $this->idsToPreload = [];
 
+        $folderPaths = [];
         while ($data = $result->fetchAssociative()) {
-            $this->preloadedMedia[(string)$data['OXID']] = $this->mediaFactory->fromDatabaseArray($data);
+            $folderId = (string)$data['DDFOLDERID'];
+            $folderPaths[$folderId] ??= $this->folderPathRepository->getFolderPath($folderId);
+
+            $this->preloadedMedia[(string)$data['OXID']] = $this->mediaFactory->fromDatabaseArray([
+                ...$data,
+                'FOLDERNAME' => $folderPaths[$folderId],
+            ]);
         }
     }
 

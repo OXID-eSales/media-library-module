@@ -13,6 +13,7 @@ use OxidEsales\EshopCommunity\Internal\Transition\Adapter\ShopAdapterInterface;
 use OxidEsales\MediaLibrary\Media\DataType\MediaInterface;
 use OxidEsales\MediaLibrary\Media\Exception\MediaDeletionErrorException;
 use OxidEsales\MediaLibrary\Media\Exception\MediaNotFoundException;
+use OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Repository\MediaRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Service\FallbackMediaDeletionPolicyService;
 use OxidEsales\MediaLibrary\Media\Service\MediaDeletionPolicyServiceInterface;
@@ -152,18 +153,48 @@ class FallbackMediaDeletionPolicyTest extends TestCase
                 'getFallbackMediaId' => '',
             ]),
             mediaRepository: $repositorySpy,
+            folderPathRepository: $this->createStub(FolderPathRepositoryInterface::class),
             shopAdapter: $this->createStub(ShopAdapterInterface::class),
         );
 
         $sut->validateMediaDeletion([uniqid('unrelated')]);
     }
 
+    #[Test]
+    public function refusesDeletionOfAParentFolderOfTheFallbackMediaFolder(): void
+    {
+        $fallbackMediaId = uniqid('fallback');
+        $parentFolderId = uniqid('parentFolder');
+        $folderId = uniqid('folder');
+
+        $sut = $this->getSut(
+            fallbackMediaId: $fallbackMediaId,
+            fallbackFolderId: $folderId,
+            fallbackFolderParentIds: [$parentFolderId],
+        );
+
+        $this->expectException(MediaDeletionErrorException::class);
+        $this->expectExceptionMessage('DD_MEDIA_REMOVE_FALLBACK_FOLDER_ERR:' . $parentFolderId);
+
+        $sut->validateMediaDeletion([$parentFolderId]);
+    }
+
     private function getSut(
         string $fallbackMediaId = '',
         string $fallbackFolderId = '',
         bool $fallbackMediaExists = true,
+        array $fallbackFolderParentIds = [],
     ): MediaDeletionPolicyServiceInterface {
         $mediaRepositoryStub = $this->createStub(MediaRepositoryInterface::class);
+
+        $folderChain = [];
+        if ($fallbackFolderId !== '') {
+            foreach ([...$fallbackFolderParentIds, $fallbackFolderId] as $chainFolderId) {
+                $folderChain[] = $this->createConfiguredStub(MediaInterface::class, ['getOxid' => $chainFolderId]);
+            }
+        }
+        $folderPathRepositoryStub = $this->createStub(FolderPathRepositoryInterface::class);
+        $folderPathRepositoryStub->method('getFolderChain')->willReturnMap([[$fallbackFolderId, $folderChain]]);
 
         if ($fallbackMediaExists) {
             $mediaRepositoryStub->method('getMediaById')->willReturn(
@@ -182,6 +213,7 @@ class FallbackMediaDeletionPolicyTest extends TestCase
                 'getFallbackMediaId' => $fallbackMediaId,
             ]),
             mediaRepository: $mediaRepositoryStub,
+            folderPathRepository: $folderPathRepositoryStub,
             shopAdapter: $shopAdapterStub,
         );
     }

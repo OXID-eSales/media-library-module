@@ -13,11 +13,13 @@ use Doctrine\DBAL\ForwardCompatibility\Result;
 use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInterface;
 use OxidEsales\MediaLibrary\Compatibility\DTO\MediaFileInformationInterface;
 use OxidEsales\MediaLibrary\Compatibility\Exception\MediaNotFoundByFileInformationException;
+use OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface;
 
 class PathMappingRepository implements PathMappingRepositoryInterface
 {
     public function __construct(
         private readonly QueryBuilderFactoryInterface $queryBuilderFactory,
+        private readonly FolderPathRepositoryInterface $folderPathRepository,
     ) {
     }
 
@@ -26,20 +28,18 @@ class PathMappingRepository implements PathMappingRepositoryInterface
      */
     public function getMediaIdByInformation(MediaFileInformationInterface $fileInformation): string
     {
-        $queryBuilder = $this->queryBuilderFactory->create();
+        $folderId = $this->folderPathRepository->getFolderIdByPath($fileInformation->getFolderName());
+        if ($folderId === null) {
+            throw $this->getNotFoundException($fileInformation);
+        }
 
+        $queryBuilder = $this->queryBuilderFactory->create();
         $queryBuilder->select('m.OXID')
             ->from('ddmedia', 'm')
             ->where('m.DDFILENAME = :filename')
-            ->setParameter('filename', $fileInformation->getFileName());
-
-        if ($fileInformation->getFolderName()) {
-            $queryBuilder->leftJoin('m', 'ddmedia', 'j', 'j.OXID = m.DDFOLDERID AND m.DDFOLDERID <> ""')
-                ->andWhere('j.DDFILENAME = :foldername')
-                ->setParameter('foldername', $fileInformation->getFolderName());
-        } else {
-            $queryBuilder->andWhere('m.DDFOLDERID = ""');
-        }
+            ->andWhere('m.DDFOLDERID = :folderid')
+            ->setParameter('filename', $fileInformation->getFileName())
+            ->setParameter('folderid', $folderId);
 
         /** @var Result $result */
         $result = $queryBuilder->execute();
@@ -48,7 +48,13 @@ class PathMappingRepository implements PathMappingRepositoryInterface
             return (string)$mediaId;
         }
 
-        throw new MediaNotFoundByFileInformationException(
+        throw $this->getNotFoundException($fileInformation);
+    }
+
+    private function getNotFoundException(
+        MediaFileInformationInterface $fileInformation
+    ): MediaNotFoundByFileInformationException {
+        return new MediaNotFoundByFileInformationException(
             sprintf(
                 "Media '%s' not found in folder '%s'",
                 $fileInformation->getFileName(),

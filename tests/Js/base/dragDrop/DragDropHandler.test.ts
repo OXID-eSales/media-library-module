@@ -61,17 +61,33 @@ describe('DragDropHandler', () => {
         });
     });
 
-    describe('makeRootFolderDropTarget', () => {
+    describe('makeParentFolderDropTarget', () => {
         it('should make the element a drop target', () => {
             const target = document.createElement('button');
             document.body.append(target);
 
-            getSut().makeRootFolderDropTarget(target);
+            getSut().makeParentFolderDropTarget(target, crypto.randomUUID());
 
             expect(target.classList.contains('ui-droppable')).toBe(true);
         });
 
-        it('should move a dropped file to the root folder', async () => {
+        it('should move a dropped file to the parent folder', async () => {
+            const fileId = crypto.randomUUID();
+            const parentFolderId = crypto.randomUUID();
+            const store = new DataStore();
+            const fileItem = prepareItem(store, {id: fileId, filetype: 'image/jpeg'});
+            const mediaRequestSpy = prepareMediaRequestMock();
+            const target = document.createElement('button');
+            document.body.append(target);
+
+            getSut({store, mediaRequest: mediaRequestSpy}).makeParentFolderDropTarget(target, parentFolderId);
+            dropOn(target, fileItem);
+
+            await vi.waitFor(() => expect(fileItem.isConnected).toBe(false));
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, parentFolderId);
+        });
+
+        it('should move a dropped file to the root folder when that is the parent folder', async () => {
             const fileId = crypto.randomUUID();
             const store = new DataStore();
             const fileItem = prepareItem(store, {id: fileId, filetype: 'image/jpeg'});
@@ -79,7 +95,7 @@ describe('DragDropHandler', () => {
             const target = document.createElement('button');
             document.body.append(target);
 
-            getSut({store, mediaRequest: mediaRequestSpy}).makeRootFolderDropTarget(target);
+            getSut({store, mediaRequest: mediaRequestSpy}).makeParentFolderDropTarget(target, '');
             dropOn(target, fileItem);
 
             await vi.waitFor(() => expect(fileItem.isConnected).toBe(false));

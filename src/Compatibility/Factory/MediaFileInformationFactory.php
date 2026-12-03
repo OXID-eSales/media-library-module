@@ -19,13 +19,13 @@ class MediaFileInformationFactory implements MediaFileInformationFactoryInterfac
     {
         if (stristr($path, 'oViewConf.getMediaUrl') !== false) {
             preg_match(
-                '/{{\s?oViewConf\.getMediaUrl\(\)\s?}}\/((?<foldername>[^\/]+)?\/)?(?<filename>[^\/]+)?$/i',
+                '/{{\s?oViewConf\.getMediaUrl\(\)\s?}}\/((?<foldername>.+)?\/)?(?<filename>[^\/]+)?$/i',
                 $path,
                 $matches
             );
         } elseif (strstr($path, 'out/pictures/ddmedia/') !== false) {
             preg_match(
-                '/out\/pictures\/ddmedia\/((?<foldername>[^\/]+)?\/)?(?<filename>[^\/]+)?$/',
+                '/out\/pictures\/ddmedia\/((?<foldername>.+)?\/)?(?<filename>[^\/]+)?$/',
                 $path,
                 $matches
             );

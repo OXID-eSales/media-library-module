@@ -11,12 +11,12 @@ namespace OxidEsales\MediaLibrary\Breadcrumb\Service;
 
 use OxidEsales\EshopCommunity\Internal\Transition\Adapter\ShopAdapterInterface;
 use OxidEsales\MediaLibrary\Breadcrumb\DTO\Breadcrumb;
-use OxidEsales\MediaLibrary\Media\Repository\MediaRepositoryInterface;
+use OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface;
 
 class BreadcrumbService implements BreadcrumbServiceInterface
 {
     public function __construct(
-        private MediaRepositoryInterface $mediaRepository,
+        private FolderPathRepositoryInterface $folderPathRepository,
         private ShopAdapterInterface $shopAdapter,
     ) {
     }
@@ -31,11 +31,12 @@ class BreadcrumbService implements BreadcrumbServiceInterface
             active: !$folderId
         );
 
-        if ($folderId) {
-            $media = $this->mediaRepository->getMediaById($folderId);
+        $folderChain = $this->folderPathRepository->getFolderChain($folderId);
+        $lastFolder = end($folderChain);
+        foreach ($folderChain as $folder) {
             $result[] = new Breadcrumb(
-                name: $media->getFileName(),
-                active: true
+                name: $folder->getFileName(),
+                active: $folder === $lastFolder
             );
         }
 

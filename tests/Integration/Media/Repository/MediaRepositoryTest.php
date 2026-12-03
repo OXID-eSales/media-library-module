@@ -18,6 +18,7 @@ use OxidEsales\MediaLibrary\Media\DataType\Media;
 use OxidEsales\MediaLibrary\Media\DataType\MediaInterface;
 use OxidEsales\MediaLibrary\Media\Exception\MediaNotFoundException;
 use OxidEsales\MediaLibrary\Media\Exception\WrongMediaIdGivenException;
+use OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Repository\MediaFactoryInterface;
 use OxidEsales\MediaLibrary\Media\Repository\MediaRepository;
 use OxidEsales\MediaLibrary\Media\Repository\MediaAltRepositoryInterface;
@@ -219,14 +220,16 @@ class MediaRepositoryTest extends RepositoryIntegrationTestCase
         ?ContextInterface $context = null,
         ?MediaFactoryInterface $mediaFactory = null,
         ?LanguageInterface $language = null,
-        ?MediaAltRepositoryInterface $mediaAltRepository = null
+        ?MediaAltRepositoryInterface $mediaAltRepository = null,
+        ?FolderPathRepositoryInterface $folderPathRepository = null,
     ): MediaRepositoryInterface {
         return new MediaRepository(
             queryBuilderFactory: $queryBuilderFactory ?? $this->get(QueryBuilderFactoryInterface::class),
             context: $context ?? $this->get(ContextInterface::class),
             mediaFactory: $mediaFactory ?? $this->get(MediaFactoryInterface::class),
             language: $language ?? $this->get(LanguageInterface::class),
-            mediaAltRepository: $mediaAltRepository ?? $this->get(MediaAltRepositoryInterface::class)
+            mediaAltRepository: $mediaAltRepository ?? $this->get(MediaAltRepositoryInterface::class),
+            folderPathRepository: $folderPathRepository ?? $this->get(FolderPathRepositoryInterface::class),
         );
     }
 
@@ -375,6 +378,85 @@ class MediaRepositoryTest extends RepositoryIntegrationTestCase
 
         $this->expectException(MediaNotFoundException::class);
         $sut->getMediaById($inDirectoryId);
+    }
+
+    #[Test]
+    public function getMediaByIdReturnsThePathOfANestedFolder(): void
+    {
+        $topId = $this->createFolder($topName = uniqid('top'));
+        $subId = $this->createFolder($subName = uniqid('sub'), $topId);
+        $mediaId = $this->createFile($subId);
+
+        $result = $this->getSut()->getMediaById($mediaId);
+
+        $this->assertSame($topName . '/' . $subName, $result->getFolderName());
+    }
+
+    #[Test]
+    public function getFolderMediaReturnsThePathOfANestedFolder(): void
+    {
+        $topId = $this->createFolder($topName = uniqid('top'));
+        $subId = $this->createFolder($subName = uniqid('sub'), $topId);
+        $this->createFile($subId);
+
+        $result = $this->getSutForShop(2)->getFolderMedia($subId, 0);
+
+        $this->assertCount(1, $result);
+        $this->assertSame($topName . '/' . $subName, $result[0]->getFolderName());
+    }
+
+    #[Test]
+    public function deleteRemovesTheContentOfNestedFolders(): void
+    {
+        $topId = $this->createFolder(uniqid('top'));
+        $subId = $this->createFolder(uniqid('sub'), $topId);
+        $subSubId = $this->createFolder(uniqid('subSub'), $subId);
+        $fileInSubSubId = $this->createFile($subSubId);
+        $otherFileId = $this->createFile('');
+
+        $sut = $this->getSut();
+        $sut->deleteMedia($topId);
+
+        foreach ([$topId, $subId, $subSubId, $fileInSubSubId] as $deletedId) {
+            try {
+                $sut->getMediaById($deletedId);
+                $this->fail('Media ' . $deletedId . ' was not deleted');
+            } catch (MediaNotFoundException) {
+            }
+        }
+        $this->assertSame($otherFileId, $sut->getMediaById($otherFileId)->getOxid());
+    }
+
+    private function createFolder(string $folderName, string $parentFolderId = ''): string
+    {
+        $this->getAddItemQueryBuilder()->setParameters([
+            'OXID' => $folderId = uniqid('folderId'),
+            'OXSHOPID' => 2,
+            'DDFILENAME' => $folderName,
+            'DDFILESIZE' => 0,
+            'DDFILETYPE' => 'directory',
+            'DDIMAGESIZE' => '',
+            'DDFOLDERID' => $parentFolderId,
+            'OXTIMESTAMP' => date('Y-m-d H:i:s'),
+        ])->execute();
+
+        return $folderId;
+    }
+
+    private function createFile(string $folderId): string
+    {
+        $this->getAddItemQueryBuilder()->setParameters([
+            'OXID' => $fileId = uniqid('fileId'),
+            'OXSHOPID' => 2,
+            'DDFILENAME' => uniqid('file') . '.jpg',
+            'DDFILESIZE' => rand(1, 1000),
+            'DDFILETYPE' => 'image/jpeg',
+            'DDIMAGESIZE' => '10x10',
+            'DDFOLDERID' => $folderId,
+            'OXTIMESTAMP' => date('Y-m-d H:i:s'),
+        ])->execute();
+
+        return $fileId;
     }
 
     #[Test]

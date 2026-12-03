@@ -63,9 +63,11 @@ class MediaController extends AdminDetailsController
 
         $folderId = $uiRequest->getFolderId();
         $folderName = '';
+        $parentFolderId = '';
         if ($folderId) {
             $folder = $mediaService->getMediaById($folderId);
-            $folderName = $folder->getFileName();
+            $folderName = $folder->getPath();
+            $parentFolderId = $folder->getFolderId();
         }
 
         $mediaRepository = $this->getService(MediaRepositoryInterface::class);
@@ -75,6 +77,7 @@ class MediaController extends AdminDetailsController
         $this->addTplParam('sThumbsUrl', $thumbnailResource->getUrlToThumbnailFiles($folderName));
         $this->addTplParam('sFolderId', $folderId);
         $this->addTplParam('sFoldername', $folderName);
+        $this->addTplParam('sParentFolderId', $parentFolderId);
 
         $breadcrumbService = $this->getService(BreadcrumbServiceInterface::class);
         $this->addTplParam('breadcrumbs', $breadcrumbService->getBreadcrumbs($folderId));
@@ -140,7 +143,10 @@ class MediaController extends AdminDetailsController
             $directoryNameValidator->validateDocumentName($folderName);
 
             $folderService = $this->getService(FolderServiceInterface::class);
-            $newDirectoryInformation = $folderService->createCustomDir($folderName);
+            $newDirectoryInformation = $folderService->createCustomDir(
+                $folderName,
+                $this->getService(UIRequestInterface::class)->getFolderId()
+            );
 
             $responseData = [
                 'id' => $newDirectoryInformation->getOxid(),
@@ -240,7 +246,8 @@ class MediaController extends AdminDetailsController
     }
 
     /**
-     * Lists the folders media can be moved to, the root folder is not part of the list.
+     * Lists the folders media can be moved to with the ids of their parent folders.
+     * The root folder is not part of the list, its id is an empty string.
      */
     public function folders(): void
     {
@@ -249,6 +256,7 @@ class MediaController extends AdminDetailsController
             $folders[] = [
                 'id' => $folder->getOxid(),
                 'name' => $folder->getFileName(),
+                'parentId' => $folder->getFolderId(),
             ];
         }
 

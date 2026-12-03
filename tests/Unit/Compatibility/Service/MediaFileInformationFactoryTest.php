@@ -58,6 +58,11 @@ class MediaFileInformationFactoryTest extends TestCase
             'expected' => new MediaFileInformation('fileExample.gif', 'someFolder'),
         ];
 
+        yield 'path in known directory with nested subdirectories' => [
+            'path' => '//localhost.local/out/pictures/ddmedia/someFolder/subFolder/fileExample.gif',
+            'expected' => new MediaFileInformation('fileExample.gif', 'someFolder/subFolder'),
+        ];
+
         yield 'path in known dynamic directory' => [
             'path' => '{{oViewConf.getMediaUrl()}}/fileExample.gif',
             'expected' => new MediaFileInformation('fileExample.gif', ''),
@@ -76,6 +81,11 @@ class MediaFileInformationFactoryTest extends TestCase
         yield 'path in known dynamic directory with subdirectory' => [
             'path' => '{{oViewConf.getMediaUrl()}}/someFolder/fileExample.gif',
             'expected' => new MediaFileInformation('fileExample.gif', 'someFolder'),
+        ];
+
+        yield 'path in known dynamic directory with nested subdirectories' => [
+            'path' => '{{oViewConf.getMediaUrl()}}/someFolder/subFolder/fileExample.gif',
+            'expected' => new MediaFileInformation('fileExample.gif', 'someFolder/subFolder'),
         ];
     }
 

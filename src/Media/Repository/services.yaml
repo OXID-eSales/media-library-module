@@ -17,3 +17,7 @@ services:
   OxidEsales\MediaLibrary\Media\Repository\MediaAltRepositoryInterface:
     class: OxidEsales\MediaLibrary\Media\Repository\MediaAltRepository
     public: false
+
+  OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface:
+    class: OxidEsales\MediaLibrary\Media\Repository\FolderPathRepository
+    public: true

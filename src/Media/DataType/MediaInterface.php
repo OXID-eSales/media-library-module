@@ -18,6 +18,11 @@ interface MediaInterface
 
     public function getFileName(): string;
 
+    /**
+     * The path relative to the media directory, e.g. "folder/subfolder/file.jpg".
+     */
+    public function getPath(): string;
+
     public function getOxid(): string;
 
     public function isDirectory(): bool;

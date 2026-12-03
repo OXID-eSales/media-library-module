@@ -36,8 +36,7 @@ class MediaService implements MediaServiceInterface
         $folderName = '';
 
         if ($folderId) {
-            $folder = $this->mediaRepository->getMediaById($folderId);
-            $folderName = $folder->getFileName();
+            $folderName = $this->mediaRepository->getMediaById($folderId)->getPath();
         }
 
         $newMediaPath = $this->mediaResource->getPossibleMediaFilePath(
@@ -90,7 +89,7 @@ class MediaService implements MediaServiceInterface
 
         $folderName = '';
         if ($folderId !== '') {
-            $folderName = $this->mediaRepository->getMediaById($folderId)->getFileName();
+            $folderName = $this->mediaRepository->getMediaById($folderId)->getPath();
         }
 
         $this->thumbnailService->deleteMediaThumbnails($media);

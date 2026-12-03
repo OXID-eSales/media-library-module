@@ -87,6 +87,7 @@ export default class MediaContent {
     _updateMediaState(dialog) {
         const mediaEl = dialog.querySelector('.dd-media');
         this.currentFolderId = mediaEl.dataset.folderid;
+        this.parentFolderId = mediaEl.dataset.parentfolderid ?? '';
         this.settings.setResourceLink(mediaEl.dataset.medialink);
 
         const prefix = 'out/pictures/';
@@ -395,7 +396,7 @@ export default class MediaContent {
 
         folderActionBtn.addEventListener('click', () => {
             ddh.prompt(ddh.translate('DD_MEDIA_ADD_FOLDER'), (val) => {
-                this.mediaRequest.addFolder(val)
+                this.mediaRequest.addFolder(val, this.currentFolderId)
                     .then((res) => {
                         if (res.id) {
                             this.ui.addMediaItem({
@@ -410,7 +411,9 @@ export default class MediaContent {
                             const mediaList = dialog.querySelector('.dd-media-list');
                             mediaList.classList.remove('empty');
                             const fileCountEl = dialog.querySelector('.dd-media-file-count');
-                            fileCountEl.textContent = parseInt(fileCountEl.textContent, 10) + 1;
+                            if (fileCountEl) {
+                                fileCountEl.textContent = parseInt(fileCountEl.textContent, 10) + 1;
+                            }
                         }
                     })
                     .catch((err) => {
@@ -420,11 +423,10 @@ export default class MediaContent {
         });
 
         if (folderId) {
-            folderActionBtn.style.display = 'none';
             folderUpActionBtn.addEventListener('click', () => {
-                this.refreshMedia();
+                this.refreshMedia(this.parentFolderId);
             });
-            this.dd.makeRootFolderDropTarget(folderUpActionBtn);
+            this.dd.makeParentFolderDropTarget(folderUpActionBtn, this.parentFolderId);
         } else {
             folderUpActionBtn.disabled = true;
         }

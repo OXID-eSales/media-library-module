@@ -144,16 +144,17 @@ describe('MediaRequest', () => {
     });
 
     describe('addFolder', () => {
-        it('should post the folder name and return the created folder', async () => {
+        it('should post the folder name and the parent folder and return the created folder', async () => {
             const name = crypto.randomUUID();
+            const parentFolderId = crypto.randomUUID();
             const result = {id: crypto.randomUUID(), name};
             prepareFetchMock(prepareJsonResponse(result));
             const sut = getSut();
 
-            expect(await sut.addFolder(name)).toEqual(result);
+            expect(await sut.addFolder(name, parentFolderId)).toEqual(result);
             expect(fetch).toHaveBeenCalledWith('[cl=ddoemedia_view&fnc=addFolder]', {
                 method: 'POST',
-                body: new URLSearchParams({name}),
+                body: new URLSearchParams({name, folderid: parentFolderId}),
                 credentials: 'same-origin',
             });
         });
@@ -162,7 +163,7 @@ describe('MediaRequest', () => {
             prepareFetchMock(new Response('<html></html>', {status: 500, statusText: 'Internal Server Error'}));
             const sut = getSut();
 
-            await expect(sut.addFolder(crypto.randomUUID())).rejects.toThrow('500 Internal Server Error');
+            await expect(sut.addFolder(crypto.randomUUID(), '')).rejects.toThrow('500 Internal Server Error');
         });
     });
 

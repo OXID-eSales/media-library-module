@@ -21,9 +21,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   - Console warning for `container.afterResolution()` callbacks whose service is not registered yet when the page is loaded, e.g. because of a mistyped `Symbol.for` key
 - The main media library template includes the import map, so the media library can use the shared DI container
 - Moving media out of folders and between folders
-  - "Move" button in the media list toolbar, moving the selected files to the root folder or any other folder (`MoveDialogInterface`)
-  - Files can be dragged onto "Level up" inside a folder to move them to the root folder
-  - `MediaController::folders()` action and `MediaRepositoryInterface::getFolders()`, listing the folders of the current shop
+  - "Move" button in the media list toolbar, moving the selected files to a folder chosen in a folder tree (`MoveDialogInterface`)
+  - Files can be dragged onto "Level up" inside a folder to move them to the parent folder
+  - `MediaController::folders()` action and `MediaRepositoryInterface::getFolders()`, listing the folders of the current shop with their parent folder ids
+- Nested folders: "New folder" creates the folder in the current folder, "Level up" opens the parent folder and the path shows all parent folders
+  - `FolderPathRepositoryInterface`, resolving the parent folders and the path of a folder
+  - `MediaInterface::getPath()`, the path of the media relative to the media directory
+  - `FolderServiceInterface::createCustomDir()` takes the id of the parent folder, the `addFolder` action reads it from the `folderid` parameter
   - Language constants `DD_MEDIA_MOVE_FILE_BTN`, `DD_MEDIA_MOVE_TITLE`, `DD_MEDIA_MOVE_TO`, `DD_MEDIA_MOVE_NO_TARGET` and `DD_MEDIA_LEVEL_UP_DROP_HINT`
 
 ### Changed
@@ -42,6 +46,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `tsyringe` and `reflect-metadata` are not bundled into the media library scripts anymore, they are loaded from the shared runtime via the import map
 - `npm run build` builds the DI runtime as well, `npm run build:di` builds only the DI runtime
 - `DragDropHandlerInterface::moveFile()` takes the target folder id instead of the folder element and resolves to whether the file was moved
+- The folder name of media in subfolders is the path of all its folders, e.g. `folder/subfolder`; media URLs and the old media path mapping support these paths
+- Deleting a folder deletes its subfolders with their files, and the folder of the fallback media can not be deleted together with any of its parent folders
 - Drop targets are highlighted by the `ui-droppable-active` and `ui-droppable-hover` classes of jQuery UI instead of `ui-state-hover`
 
 ### Deprecated

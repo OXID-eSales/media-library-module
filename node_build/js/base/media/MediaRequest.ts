@@ -80,8 +80,10 @@ export default class MediaRequest implements MediaRequestInterface {
         return response.json();
     }
 
-    async addFolder(name: string): Promise<CreatedFolder> {
-        return this.#post('addFolder', this.#mediaParams('addFolder'), new URLSearchParams({name}));
+    async addFolder(name: string, parentFolderId: string): Promise<CreatedFolder> {
+        const body = new URLSearchParams({name, folderid: parentFolderId});
+
+        return this.#post('addFolder', this.#mediaParams('addFolder'), body);
     }
 
     getUploadUrl(folderId: string): string {

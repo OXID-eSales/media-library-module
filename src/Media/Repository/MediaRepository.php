@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OxidEsales\MediaLibrary\Media\Repository;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\ForwardCompatibility\Result;
 use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInterface;
@@ -27,6 +28,7 @@ readonly class MediaRepository implements MediaRepositoryInterface
         private MediaFactoryInterface $mediaFactory,
         private LanguageInterface $language,
         private MediaAltRepositoryInterface $mediaAltRepository,
+        private FolderPathRepositoryInterface $folderPathRepository,
     ) {
     }
 
@@ -52,9 +54,8 @@ readonly class MediaRepository implements MediaRepositoryInterface
     {
         $queryBuilder = $this->queryBuilderFactory->create();
         $queryBuilder
-            ->select('m.*', 'j.DDFILENAME as FOLDERNAME', 't.OXALTSHORTTEXT')
+            ->select('m.*', 't.OXALTSHORTTEXT')
             ->from('ddmedia', 'm')
-            ->leftJoin('m', 'ddmedia', 'j', "j.OXID = m.DDFOLDERID AND m.DDFOLDERID <> ''")
             ->leftJoin('m', 'ddmedia_translations', 't', 't.OXOBJECTID = m.OXID AND t.OXLANGUAGEID = :OXLANGUAGEID')
             ->where('m.OXSHOPID = :OXSHOPID')
             ->andWhere('m.DDFOLDERID = :DDFOLDERID')
@@ -70,9 +71,10 @@ readonly class MediaRepository implements MediaRepositoryInterface
         /** @var Result $queryResult */
         $queryResult = $queryBuilder->execute();
 
+        $folderPath = $this->folderPathRepository->getFolderPath($folderId);
         $result = [];
         while ($data = $queryResult->fetchAssociative()) {
-            $result[] = $this->mediaFactory->fromDatabaseArray($data);
+            $result[] = $this->mediaFactory->fromDatabaseArray([...$data, 'FOLDERNAME' => $folderPath]);
         }
 
         return $result;
@@ -107,9 +109,8 @@ readonly class MediaRepository implements MediaRepositoryInterface
     {
         $queryBuilder = $this->queryBuilderFactory->create();
         $queryBuilder
-            ->select('m.*', 'j.DDFILENAME as FOLDERNAME', 't.OXALTSHORTTEXT')
+            ->select('m.*', 't.OXALTSHORTTEXT')
             ->from('ddmedia', 'm')
-            ->leftJoin('m', 'ddmedia', 'j', "j.OXID = m.DDFOLDERID AND m.DDFOLDERID <> ''")
             ->leftJoin('m', 'ddmedia_translations', 't', 't.OXOBJECTID = m.OXID AND t.OXLANGUAGEID = :OXLANGUAGEID')
             ->where('m.OXID = :OXID')
             ->setParameters([
@@ -121,7 +122,10 @@ readonly class MediaRepository implements MediaRepositoryInterface
         $queryResult = $queryBuilder->execute();
         $data = $queryResult->fetchAssociative();
         if ($data) {
-            return $this->mediaFactory->fromDatabaseArray($data);
+            return $this->mediaFactory->fromDatabaseArray([
+                ...$data,
+                'FOLDERNAME' => $this->folderPathRepository->getFolderPath((string)$data['DDFOLDERID']),
+            ]);
         }
 
         throw new MediaNotFoundException();
@@ -184,30 +188,51 @@ readonly class MediaRepository implements MediaRepositoryInterface
             throw new WrongMediaIdGivenException();
         }
 
-        $queryBuilder = $this->queryBuilderFactory->create();
-        $queryBuilder
-            ->select('OXID')
-            ->from('ddmedia')
-            ->where('OXID = :OXID')
-            ->orWhere('DDFOLDERID = :OXID')
-            ->setParameter('OXID', $idToRemove);
+        $mediaIdsToDelete = [$idToRemove, ...$this->getFolderContentIds($idToRemove)];
 
-        /** @var Result $queryResult */
-        $queryResult = $queryBuilder->execute();
-        $mediaToDelete = $queryResult->fetchAllAssociative();
-
-        foreach ($mediaToDelete as $media) {
-            $this->mediaAltRepository->deleteMediaAltTexts($media['OXID']);
+        foreach ($mediaIdsToDelete as $mediaId) {
+            $this->mediaAltRepository->deleteMediaAltTexts($mediaId);
         }
 
         $deleteBuilder = $this->queryBuilderFactory->create();
         $deleteBuilder
             ->delete('ddmedia')
-            ->where('OXID = :OXID')
-            ->orWhere('DDFOLDERID = :OXID')
-            ->setParameter('OXID', $idToRemove);
+            ->where('OXID IN (:OXIDS)')
+            ->setParameter('OXIDS', $mediaIdsToDelete, Connection::PARAM_STR_ARRAY);
 
         $deleteBuilder->execute();
+    }
+
+    /**
+     * The ids of all media in the folder and in its subfolders.
+     *
+     * @return array<string>
+     */
+    private function getFolderContentIds(string $folderId): array
+    {
+        $contentIds = [];
+        $folderIds = [$folderId];
+        while ($folderIds) {
+            $queryBuilder = $this->queryBuilderFactory->create();
+            $queryBuilder
+                ->select('OXID')
+                ->from('ddmedia')
+                ->where('DDFOLDERID IN (:DDFOLDERIDS)')
+                ->setParameter('DDFOLDERIDS', $folderIds, Connection::PARAM_STR_ARRAY);
+
+            /** @var Result $queryResult */
+            $queryResult = $queryBuilder->execute();
+            $childIds = array_values(array_diff(
+                array_map('strval', $queryResult->fetchFirstColumn()),
+                $contentIds,
+                [$folderId]
+            ));
+
+            $contentIds = [...$contentIds, ...$childIds];
+            $folderIds = $childIds;
+        }
+
+        return $contentIds;
     }
 
     public function changeMediaFolderId(string $mediaIdToUpdate, string $newFolderId): void

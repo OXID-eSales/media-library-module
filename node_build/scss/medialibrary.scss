@@ -469,6 +469,26 @@ $items-gutter-width: 12px;
     }
 }
 
+.dd-media-move-dialog {
+    .dd-media-folder-tree {
+        max-height: 300px;
+        overflow-y: auto;
+        margin-bottom: 0;
+
+        ul {
+            padding-left: 1.5rem;
+        }
+
+        .form-check {
+            margin-bottom: 0.25rem;
+        }
+
+        .bi-folder-fill {
+            color: $text-muted;
+        }
+    }
+}
+
 .dd-modal-confirm {
     &.dd-warn {
         .modal-header {

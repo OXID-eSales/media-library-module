@@ -80,14 +80,15 @@ the shipped placeholder back.
 
 ## Moving media
 
-Folders in the media library are one level deep: they are created in the root folder and contain files.
+Folders can contain files and other folders: **New folder** creates the folder in the folder you are in.
 Files can be moved
 
 * into a folder: drag the file onto the folder, or select it and use **Move**,
-* out of a folder to the root folder: inside the folder, drag the file onto **Level up**, or use **Move**
-  and choose "Root",
-* to another folder: select the file and use **Move**. Several files can be selected with Ctrl/Cmd+click
-  and moved at once.
+* to the parent folder: inside the folder, drag the file onto **Level up**, or use **Move**,
+* to any other folder: select the file and use **Move**, then choose the folder in the folder tree.
+  Several files can be selected with Ctrl/Cmd+click and moved at once.
+
+Deleting a folder deletes its files and subfolders as well.
 
 Folders themselves can not be moved. A file that already exists in the target folder is renamed with a
 number suffix, e.g. `image_1.jpg`.

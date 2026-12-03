@@ -6,4 +6,6 @@
 export type Folder = {
     id: string;
     name: string;
+    /** An empty string for a folder in the root folder. */
+    parentId: string;
 };

@@ -1,4 +1,4 @@
-<div class="dd-media{% if not request.isOverlay() %} dd-media-overview{% endif %}" data-foldername="{{ sFoldername }}" data-folderid="{{ sFolderId }}" data-medialink="{{ sResourceUrl }}/">
+<div class="dd-media{% if not request.isOverlay() %} dd-media-overview{% endif %}" data-foldername="{{ sFoldername }}" data-folderid="{{ sFolderId }}" data-parentfolderid="{{ sParentFolderId }}" data-medialink="{{ sResourceUrl }}/">
 
     <div class="dd-media-drag-helper">
         <span>{{ translate({ ident: "DD_MEDIA_DRAG_INFO" })|raw }}</span>

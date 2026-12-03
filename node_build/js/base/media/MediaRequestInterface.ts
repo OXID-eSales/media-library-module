@@ -33,7 +33,7 @@ export interface MediaRequestInterface {
     moveFile(fileId: string, targetFolderId: string): Promise<MediaActionResult>;
 
     /**
-     * Returns all folders sorted by name, without the root folder.
+     * Returns all folders sorted by name with the ids of their parent folders, without the root folder.
      */
     getFolders(): Promise<Folder[]>;
 
@@ -41,7 +41,10 @@ export interface MediaRequestInterface {
 
     removeFiles(ids: string[]): Promise<MediaActionResult>;
 
-    addFolder(name: string): Promise<CreatedFolder>;
+    /**
+     * Creates the folder in the parent folder, an empty parent folder id is the root folder.
+     */
+    addFolder(name: string, parentFolderId: string): Promise<CreatedFolder>;
 
     /**
      * Returns the url the upload form posts the files to.

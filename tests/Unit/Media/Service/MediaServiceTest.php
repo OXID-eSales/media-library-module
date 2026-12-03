@@ -202,10 +202,10 @@ class MediaServiceTest extends TestCase
         $mediaId = uniqid();
         $newFolderId = uniqid();
 
-        $newFolderName = 'someFolderName';
-        $folderStub = $this->createStub(MediaInterface::class);
-        $folderStub->method('getFolderName')->willReturn('');
-        $folderStub->method('getFileName')->willReturn($newFolderName);
+        $newFolderName = uniqid('parentFolder') . '/' . uniqid('folder');
+        $folderStub = $this->createConfiguredStub(MediaInterface::class, [
+            'getPath' => $newFolderName,
+        ]);
 
         $mediaFolderName = uniqid();
         $mediaFileName = uniqid();
@@ -318,9 +318,10 @@ class MediaServiceTest extends TestCase
         $namingMock->method('sanitizeFilename')->willReturnArgument(0);
 
         $folderId = 'someFolderId';
-        $folderName = 'someNewFolderName';
-        $folderMediaStub = $this->createStub(MediaInterface::class);
-        $folderMediaStub->method('getFileName')->willReturn($folderName);
+        $folderName = uniqid('parentFolder') . '/' . uniqid('folder');
+        $folderMediaStub = $this->createConfiguredStub(MediaInterface::class, [
+            'getPath' => $folderName,
+        ]);
 
         $newMediaStub = $this->createStub(MediaInterface::class);
 
@@ -380,8 +381,9 @@ class MediaServiceTest extends TestCase
 
         $folderId = uniqid();
         $folderName = uniqid();
-        $folderMediaStub = $this->createStub(MediaInterface::class);
-        $folderMediaStub->method('getFileName')->willReturn($folderName);
+        $folderMediaStub = $this->createConfiguredStub(MediaInterface::class, [
+            'getPath' => $folderName,
+        ]);
 
         $newMediaStub = $this->createStub(MediaInterface::class);
         $repositoryStub->method('getMediaById')->willReturnMap([

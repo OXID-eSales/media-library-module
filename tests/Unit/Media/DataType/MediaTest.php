@@ -63,6 +63,26 @@ class MediaTest extends TestCase
         $this->assertSame('', $sut->getMediaAltText());
     }
 
+    #[Test]
+    public function getPath(): void
+    {
+        $sut = new Media(
+            oxid: uniqid('oxid'),
+            fileName: $fileName = uniqid('fileName'),
+            folderName: $folderName = uniqid('folder') . '/' . uniqid('subFolder'),
+        );
+
+        $this->assertSame($folderName . '/' . $fileName, $sut->getPath());
+    }
+
+    #[Test]
+    public function getPathInTheRootFolder(): void
+    {
+        $sut = new Media(oxid: uniqid('oxid'), fileName: $fileName = uniqid('fileName'));
+
+        $this->assertSame($fileName, $sut->getPath());
+    }
+
     #[DataProvider('isDirectoryDataProvider')]
     #[Test]
     public function isDirectory(string $fileType, bool $expectedResult): void

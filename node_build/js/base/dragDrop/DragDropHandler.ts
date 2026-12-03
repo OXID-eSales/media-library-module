@@ -11,11 +11,6 @@ import {InteractionInterface} from '../interaction/InteractionInterface.ts';
 import {LanguageInterface} from '../language/LanguageInterface.ts';
 
 /**
- * The shop identifies the root folder by an empty folder id.
- */
-const ROOT_FOLDER_ID = '';
-
-/**
  * Uses the jQuery UI draggable and droppable widgets, jQuery and jQuery UI are loaded as globals.
  * Drop targets are styled by the ui-droppable-active and ui-droppable-hover classes jQuery UI sets.
  */
@@ -36,14 +31,14 @@ export default class DragDropHandler implements DragDropHandlerInterface {
         }
     }
 
-    makeRootFolderDropTarget(target: HTMLElement): void {
+    makeParentFolderDropTarget(target: HTMLElement, parentFolderId: string): void {
         $(target).droppable({
             // The target is smaller than the dragged item, so the mouse pointer decides about the drop.
             tolerance: 'pointer',
             drop: (_event, ui) => {
                 const fileItem = ui.draggable[0];
                 if (fileItem) {
-                    void this.moveFile(fileItem, ROOT_FOLDER_ID);
+                    void this.moveFile(fileItem, parentFolderId);
                 }
             },
         });

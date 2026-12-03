@@ -32,7 +32,7 @@ interface MediaRepositoryInterface
     public function renameMedia(string $mediaIdToRename, string $newName): MediaInterface;
 
     /**
-     * Also removes the content of a folder, across all shops.
+     * Also removes the content of a folder and of its subfolders, across all shops.
      *
      * @throws WrongMediaIdGivenException
      */

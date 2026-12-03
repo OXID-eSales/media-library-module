@@ -14,7 +14,7 @@ use OxidEsales\MediaLibrary\Breadcrumb\DTO\BreadcrumbInterface;
 use OxidEsales\MediaLibrary\Breadcrumb\Service\BreadcrumbService;
 use OxidEsales\MediaLibrary\Breadcrumb\Service\BreadcrumbServiceInterface;
 use OxidEsales\MediaLibrary\Media\DataType\MediaInterface;
-use OxidEsales\MediaLibrary\Media\Repository\MediaRepositoryInterface;
+use OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -47,17 +47,16 @@ class BreadcrumbServiceTest extends TestCase
     }
 
     #[Test]
-    public function folderIdReturnsRootAndActiveFolder(): void
+    public function folderIdReturnsRootAndAllFoldersDownToTheActiveOne(): void
     {
-        $folderMediaStub = $this->createConfiguredStub(MediaInterface::class, [
-            'getFileName' => $folderName = uniqid('folderName'),
-        ]);
-
         $folderId = uniqid('folderId');
-        $mediaRepositoryMock = $this->createMock(MediaRepositoryInterface::class);
-        $mediaRepositoryMock->method('getMediaById')
+        $folderPathRepositoryMock = $this->createMock(FolderPathRepositoryInterface::class);
+        $folderPathRepositoryMock->method('getFolderChain')
             ->with($folderId)
-            ->willReturn($folderMediaStub);
+            ->willReturn([
+                $this->createConfiguredStub(MediaInterface::class, ['getFileName' => $topName = uniqid('top')]),
+                $this->createConfiguredStub(MediaInterface::class, ['getFileName' => $subName = uniqid('sub')]),
+            ]);
 
         $rootTranslation = uniqid('rootTranslation');
         $shopAdapterMock = $this->createStub(ShopAdapterInterface::class);
@@ -67,32 +66,30 @@ class BreadcrumbServiceTest extends TestCase
             ]);
 
         $sut = $this->getSut(
-            mediaRepository: $mediaRepositoryMock,
+            folderPathRepository: $folderPathRepositoryMock,
             shopAdapter: $shopAdapterMock,
         );
 
         $result = $sut->getBreadcrumbs($folderId);
 
-        $this->assertSame(2, count($result));
-
-        $breadcrumb = array_shift($result);
-        $this->assertSame($rootTranslation, $breadcrumb->getName());
-        $this->assertFalse($breadcrumb->isActive());
-
-        $breadcrumb = array_shift($result);
-        $this->assertSame($folderName, $breadcrumb->getName());
-        $this->assertTrue($breadcrumb->isActive());
+        $this->assertSame(
+            [[$rootTranslation, false], [$topName, false], [$subName, true]],
+            array_map(
+                fn (BreadcrumbInterface $breadcrumb) => [$breadcrumb->getName(), $breadcrumb->isActive()],
+                $result
+            )
+        );
     }
 
     private function getSut(
-        ?MediaRepositoryInterface $mediaRepository = null,
+        ?FolderPathRepositoryInterface $folderPathRepository = null,
         ?ShopAdapterInterface $shopAdapter = null,
     ): BreadcrumbServiceInterface {
-        $mediaRepository ??= $this->createStub(MediaRepositoryInterface::class);
+        $folderPathRepository ??= $this->createStub(FolderPathRepositoryInterface::class);
         $shopAdapter ??= $this->createStub(ShopAdapterInterface::class);
 
         return new BreadcrumbService(
-            mediaRepository: $mediaRepository,
+            folderPathRepository: $folderPathRepository,
             shopAdapter: $shopAdapter,
         );
     }

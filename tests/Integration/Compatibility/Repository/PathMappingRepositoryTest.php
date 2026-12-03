@@ -15,6 +15,7 @@ use OxidEsales\MediaLibrary\Compatibility\Exception\MediaNotFoundByFileInformati
 use OxidEsales\MediaLibrary\Compatibility\Repository\PathMappingRepository;
 use OxidEsales\MediaLibrary\Compatibility\Repository\PathMappingRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\DataType\Media;
+use OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Repository\MediaRepositoryInterface;
 use OxidEsales\MediaLibrary\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -71,6 +72,33 @@ class PathMappingRepositoryTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function mediaIdInNestedFolderIsFoundByPath(): void
+    {
+        $mediaRepository = $this->get(MediaRepositoryInterface::class);
+        $mediaRepository->addMedia(
+            new Media(oxid: $topOxid = uniqid(), fileName: $topName = uniqid(), fileType: 'directory')
+        );
+        $mediaRepository->addMedia(
+            new Media(
+                oxid: $subOxid = uniqid(),
+                fileName: $subName = uniqid(),
+                fileType: 'directory',
+                folderId: $topOxid,
+            )
+        );
+        $mediaRepository->addMedia(
+            new Media(oxid: $oxid = uniqid(), fileName: $fileName = uniqid(), folderId: $subOxid)
+        );
+
+        $mediaFileInformationStub = $this->createConfiguredStub(MediaFileInformationInterface::class, [
+            'getFileName' => $fileName,
+            'getFolderName' => $topName . '/' . $subName,
+        ]);
+
+        $this->assertEquals($oxid, $this->getSut()->getMediaIdByInformation($mediaFileInformationStub));
+    }
+
+    #[Test]
     public function exceptionThrownOnMediaNotFoundByPath(): void
     {
         $fileInformation = $this->createConfiguredStub(MediaFileInformationInterface::class, [
@@ -88,6 +116,7 @@ class PathMappingRepositoryTest extends IntegrationTestCase
     {
         return new PathMappingRepository(
             queryBuilderFactory: $this->get(QueryBuilderFactoryInterface::class),
+            folderPathRepository: $this->get(FolderPathRepositoryInterface::class),
         );
     }
 }

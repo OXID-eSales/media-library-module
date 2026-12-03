@@ -13,6 +13,7 @@ use OxidEsales\MediaLibrary\Application\Controller\Admin\MediaController;
 use OxidEsales\MediaLibrary\Media\DataType\Media as MediaDataType;
 use OxidEsales\MediaLibrary\Service\FolderServiceInterface;
 use OxidEsales\MediaLibrary\Transput\RequestData\AddFolderRequestInterface;
+use OxidEsales\MediaLibrary\Transput\RequestData\UIRequestInterface;
 use OxidEsales\MediaLibrary\Transput\ResponseInterface;
 use OxidEsales\MediaLibrary\Validation\Exception\ValidationFailedException;
 use OxidEsales\MediaLibrary\Validation\Service\DirectoryNameValidatorChainInterface;
@@ -38,8 +39,14 @@ class MediaControllerAddFolderTest extends TestCase
             fileType: 'directory'
         );
 
+        $uiRequestStub = $this->createConfiguredStub(UIRequestInterface::class, [
+            'getFolderId' => $parentFolderId = uniqid('parentFolderId'),
+        ]);
+
         $folderServiceMock = $this->createMock(FolderServiceInterface::class);
-        $folderServiceMock->method('createCustomDir')->with($folderName)->willReturn($newMediaItem);
+        $folderServiceMock->method('createCustomDir')
+            ->with($folderName, $parentFolderId)
+            ->willReturn($newMediaItem);
 
         $responseSpy = $this->createMock(ResponseInterface::class);
         $responseSpy->expects($this->once())->method('responseAsJson')->with([
@@ -55,6 +62,7 @@ class MediaControllerAddFolderTest extends TestCase
             directoryNameValidatorChain: $validatorSpy,
             addFolderRequest: $requestStub,
             folderService: $folderServiceMock,
+            uiRequest: $uiRequestStub,
         );
 
         $sut->addFolder();
@@ -84,6 +92,7 @@ class MediaControllerAddFolderTest extends TestCase
         DirectoryNameValidatorChainInterface $directoryNameValidatorChain = null,
         AddFolderRequestInterface $addFolderRequest = null,
         FolderServiceInterface $folderService = null,
+        UIRequestInterface $uiRequest = null,
     ): MediaController {
         $sut = $this->createPartialMock(MediaController::class, ['getService']);
         $sut->method('getService')->willReturnMap([
@@ -97,6 +106,7 @@ class MediaControllerAddFolderTest extends TestCase
                 $addFolderRequest ?? $this->createStub(AddFolderRequestInterface::class)
             ],
             [FolderServiceInterface::class, $folderService ?? $this->createStub(FolderServiceInterface::class)],
+            [UIRequestInterface::class, $uiRequest ?? $this->createStub(UIRequestInterface::class)],
         ]);
 
         return $sut;

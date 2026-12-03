@@ -13,6 +13,7 @@ use OxidEsales\EshopCommunity\Internal\Transition\Adapter\ShopAdapterInterface;
 use OxidEsales\MediaLibrary\Media\DataType\Media as MediaDataType;
 use OxidEsales\MediaLibrary\Media\Repository\MediaRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Service\MediaResourceInterface;
+use Symfony\Component\Filesystem\Path;
 
 class FolderService implements FolderServiceInterface
 {
@@ -25,11 +26,16 @@ class FolderService implements FolderServiceInterface
     ) {
     }
 
-    public function createCustomDir(string $folderName): MediaDataType
+    public function createCustomDir(string $folderName, string $parentFolderId = ''): MediaDataType
     {
+        $parentFolderPath = '';
+        if ($parentFolderId !== '') {
+            $parentFolderPath = $this->mediaRepository->getMediaById($parentFolderId)->getPath();
+        }
+
         $folderName = $this->namingService->sanitizeFilename($folderName);
 
-        $folderPath = $this->mediaResource->getPathToMediaFiles($folderName);
+        $folderPath = $this->mediaResource->getPathToMediaFiles(Path::join($parentFolderPath, $folderName));
         $folderPath = $this->namingService->getUniqueFilename($folderPath);
 
         $this->fileSystemService->ensureDirectory($folderPath);
@@ -37,7 +43,9 @@ class FolderService implements FolderServiceInterface
         $newMedia = new MediaDataType(
             oxid: $this->shopAdapter->generateUniqueId(),
             fileName: basename($folderPath),
-            fileType: 'directory'
+            fileType: MediaDataType::FILETYPE_DIRECTORY,
+            folderId: $parentFolderId,
+            folderName: $parentFolderPath,
         );
 
         $this->mediaRepository->addMedia($newMedia);

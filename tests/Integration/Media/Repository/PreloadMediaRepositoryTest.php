@@ -13,6 +13,7 @@ use OxidEsales\EshopCommunity\Core\Di\ContainerFacade;
 use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInterface;
 use OxidEsales\MediaLibrary\Language\Core\LanguageInterface;
 use OxidEsales\MediaLibrary\Media\Exception\MediaNotFoundException;
+use OxidEsales\MediaLibrary\Media\Repository\FolderPathRepositoryInterface;
 use OxidEsales\MediaLibrary\Media\Repository\MediaFactoryInterface;
 use OxidEsales\MediaLibrary\Media\Repository\PreloadMediaRepository;
 use OxidEsales\MediaLibrary\Media\Repository\PreloadMediaRepositoryInterface;
@@ -158,17 +159,35 @@ class PreloadMediaRepositoryTest extends RepositoryIntegrationTestCase
         $this->assertSame($altTextForLanguage, $media->getMediaAltText());
     }
 
-    private function createRandomMedia(): string
+    #[Test]
+    public function getMediaByIdReturnsThePathOfANestedFolder(): void
     {
+        $topId = $this->createRandomMedia(fileType: 'directory', fileName: $topName = uniqid('top'));
+        $subId = $this->createRandomMedia($topId, 'directory', $subName = uniqid('sub'));
+        $firstId = $this->createRandomMedia($subId);
+        $secondId = $this->createRandomMedia($subId);
+
+        $sut = $this->getSut();
+        $sut->registerForPreload($firstId, $secondId);
+
+        $this->assertSame($topName . '/' . $subName, $sut->getMediaById($firstId)->getFolderName());
+        $this->assertSame($topName . '/' . $subName, $sut->getMediaById($secondId)->getFolderName());
+    }
+
+    private function createRandomMedia(
+        string $folderId = '',
+        string $fileType = 'not in directory',
+        ?string $fileName = null,
+    ): string {
         $queryBuilder = $this->getAddItemQueryBuilder();
         $queryBuilder->setParameters([
             'OXID' => $id = uniqid(),
             'OXSHOPID' => 1,
-            'DDFILENAME' => uniqid(),
+            'DDFILENAME' => $fileName ?? uniqid(),
             'DDFILESIZE' => 0,
-            'DDFILETYPE' => 'not in directory',
+            'DDFILETYPE' => $fileType,
             'DDIMAGESIZE' => 0,
-            'DDFOLDERID' => '',
+            'DDFOLDERID' => $folderId,
             'OXTIMESTAMP' => date("Y-m-d H:i:59")
         ])->execute();
 
@@ -225,6 +244,7 @@ class PreloadMediaRepositoryTest extends RepositoryIntegrationTestCase
             queryBuilderFactory: ContainerFacade::get(QueryBuilderFactoryInterface::class),
             mediaFactory: $this->get(MediaFactoryInterface::class),
             language: $language ?? $this->get(LanguageInterface::class),
+            folderPathRepository: $this->get(FolderPathRepositoryInterface::class),
         );
     }
 }
