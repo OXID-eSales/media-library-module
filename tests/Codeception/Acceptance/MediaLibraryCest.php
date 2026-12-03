@@ -97,6 +97,62 @@ final class MediaLibraryCest
             ->deleteDirectory(1);
     }
 
+    public function testMoveMediaBetweenFolders(MediaLibraryAcceptanceTester $I): void
+    {
+        $I->wantToTest('Media can be moved into a folder, between folders and back to the root folder');
+
+        $firstFolder = 'firstfolder';
+        $secondFolder = 'secondfolder';
+        $root = Translator::translate('DD_MEDIA_BREADCRUMB_ROOT');
+
+        $I->loginAdmin();
+        $I->openMediaLibrary()
+            ->createDirectory($firstFolder)
+            ->createDirectory($secondFolder)
+            ->switchToUploadTab()
+            ->uploadImage($this->testImage)
+            ->switchToMediaListTab();
+
+        $I->selectMediaByName($firstFolder)
+            ->seeMoveButtonDisabled();
+
+        $I->selectMediaByName($this->searchImage)
+            ->moveSelectedMediaTo($firstFolder)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->openDirectory($firstFolder)
+            ->seeMediaInList($this->searchImage)
+            ->selectMediaByName($this->searchImage)
+            ->moveSelectedMediaTo($secondFolder)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->levelUp()
+            ->openDirectory($secondFolder)
+            ->seeMediaInList($this->searchImage)
+            ->selectMediaByName($this->searchImage)
+            ->moveSelectedMediaTo($root)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->levelUp()
+            ->seeMediaInList($this->searchImage)
+            ->selectMediaByName($this->searchImage)
+            ->moveSelectedMediaTo($firstFolder)
+            ->openDirectory($firstFolder)
+            ->dragMediaToLevelUp($this->searchImage)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->levelUp()
+            ->seeMediaInList($this->searchImage)
+            ->selectMediaByName($this->searchImage)
+            ->deleteSelectedMedia();
+
+        foreach ([$firstFolder, $secondFolder] as $folder) {
+            $I->selectMediaByName($folder)
+                ->tryToDeleteSelectedMedia()
+                ->dontSeeMediaInList($folder);
+        }
+    }
+
     public function testAltTextFunctionality(MediaLibraryAcceptanceTester $I): void
     {
         $I->wantToTest('Alt text can be set, saved, and persists for a media item');

@@ -10,6 +10,7 @@ import {MediaRequestInterface} from './media/MediaRequestInterface.ts';
 import {SettingsInterface} from './settings/SettingsInterface.ts';
 import {DataStoreInterface} from './dataStore/DataStoreInterface.ts';
 import {DragDropHandlerInterface} from './dragDrop/DragDropHandlerInterface.ts';
+import {MoveDialogInterface} from './move/MoveDialogInterface.ts';
 
 export default class MediaContent {
     constructor(uiRenderer) {
@@ -22,6 +23,10 @@ export default class MediaContent {
 
     get dd() {
         return DIContainer.resolve(DragDropHandlerInterface);
+    }
+
+    get moveDialog() {
+        return DIContainer.resolve(MoveDialogInterface);
     }
 
     get mediaRequest() {
@@ -48,6 +53,7 @@ export default class MediaContent {
             this._initFolderActions(dialog, folderId);
             this._initRemoveAction(dialog);
             this._initRenameAction(dialog);
+            this._initMoveAction(dialog);
             this._initItemClickHandlers(dialog);
             this._initDropzone(dialog);
             this._initSearch(dialog);
@@ -169,6 +175,12 @@ export default class MediaContent {
                 dialog.querySelectorAll('.dd-media-remove-action, .dd-media-move-action, .dd-media-rename-action')
                     .forEach(el => el.disabled = false);
             }
+
+            // Folders can not be moved, only files.
+            const isFolderSelected = [...activeItems].some(item => this.store.get(item, 'filetype') === 'directory');
+            if (isFolderSelected) {
+                dialog.querySelectorAll('.dd-media-move-action').forEach(el => el.disabled = true);
+            }
         });
 
         media.addEventListener('dblclick', (e) => {
@@ -181,6 +193,22 @@ export default class MediaContent {
                 const submit = dialog.querySelector('.dd-media-submit');
                 submit && (submit.click());
             }
+        });
+    }
+
+    _initMoveAction(dialog) {
+        const moveBtn = dialog.querySelector('.dd-media-move-action');
+
+        moveBtn.addEventListener('click', () => {
+            const fileItems = [...dialog.querySelectorAll('.dd-media-list-items > .row > .dd-media-col > .active')];
+
+            this.moveDialog.open(fileItems, this.currentFolderId).then((moved) => {
+                if (moved) {
+                    this.ui.showItemDetails(false, dialog);
+                    dialog.querySelectorAll('.dd-media-remove-action, .dd-media-move-action, .dd-media-rename-action')
+                        .forEach(el => el.disabled = true);
+                }
+            });
         });
     }
 
@@ -396,6 +424,7 @@ export default class MediaContent {
             folderUpActionBtn.addEventListener('click', () => {
                 this.refreshMedia();
             });
+            this.dd.makeRootFolderDropTarget(folderUpActionBtn);
         } else {
             folderUpActionBtn.disabled = true;
         }

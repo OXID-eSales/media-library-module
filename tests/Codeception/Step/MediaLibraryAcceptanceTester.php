@@ -41,6 +41,12 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
     private string $mediaDetailsFormById = "//form[contains(@class, 'dd-media-details-form')][@data-media-id='%s']";
     private string $alertModalBody = "//div[contains(@class, 'dd-modal-confirm')]//div[contains(@class, 'modal-body')]";
     private string $alertModalOkButton = "//div[contains(@class, 'dd-modal-confirm')]//div[contains(@class, 'modal-footer')]//button[contains(@class, 'btn-primary')]";
+    private string $mediaItemByName = "//div[contains(@class, 'dd-media-list-items')]//a[contains(@class, 'dd-media-item')][.//div[contains(@class, 'dd-media-item-label')]//span[starts-with(normalize-space(), '%s')]]";
+    private string $moveButton = "//div[contains(@class, 'dd-media-list-toolbar')]//button[contains(@class, 'dd-media-move-action')]";
+    private string $moveDialog = "//div[contains(@class, 'dd-media-move-dialog') and contains(@style, 'display: block')]";
+    private string $moveDialogFolderSelect = "//div[contains(@class, 'dd-media-move-dialog')]//select[@name='targetFolder']";
+    private string $moveDialogConfirmButton = "//div[contains(@class, 'dd-media-move-dialog')]//button[contains(@class, 'dd-media-move-confirm')]";
+    private string $listLevelUp = "//div[contains(@class, 'dd-media-list-breadcrumb')]//button[contains(@class, 'dd-media-folder-up-action')]";
     // phpcs:enable
 
     public function openMediaLibrary(): self
@@ -78,7 +84,7 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
         return $this;
     }
 
-    public function createDirectory(): self
+    public function createDirectory(string $directoryTitle = ''): self
     {
         $I = $this;
         $I->see(Translator::translate('DD_MEDIA_NEW_FOLDER'));
@@ -88,7 +94,7 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
         $I->wait(0.3); // animation
         $I->waitForElement($this->createDirectoryModal);
 
-        $I->fillField($this->createDirectoryField, $this->directoryTitle);
+        $I->fillField($this->createDirectoryField, $directoryTitle ?: $this->directoryTitle);
         $I->retryClick($this->modalConfirmButton);
 
         $I->waitForAjax();
@@ -115,6 +121,90 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
             $I->click($this->directoryLevelUp);
             $I->waitForAjax();
         }
+
+        return $this;
+    }
+
+    public function openDirectory(string $directoryTitle): self
+    {
+        $I = $this;
+        $locator = sprintf($this->mediaItemByName, $directoryTitle);
+        $I->waitForElementVisible($locator);
+        $I->doubleClick($locator);
+        $I->waitForAjax();
+        $I->waitForElementVisible($this->listLevelUp);
+
+        return $this;
+    }
+
+    public function levelUp(): self
+    {
+        $I = $this;
+        $I->waitForElementClickable($this->listLevelUp);
+        $I->click($this->listLevelUp);
+        $I->waitForAjax();
+
+        return $this;
+    }
+
+    public function selectMediaByName(string $name): self
+    {
+        $I = $this;
+        $locator = sprintf($this->mediaItemByName, $name);
+        $I->waitForElementVisible($locator);
+        $I->click($locator);
+
+        return $this;
+    }
+
+    public function seeMediaInList(string $name): self
+    {
+        $I = $this;
+        $I->waitForElementVisible(sprintf($this->mediaItemByName, $name));
+
+        return $this;
+    }
+
+    public function dontSeeMediaInList(string $name): self
+    {
+        $I = $this;
+        $I->waitForElementNotVisible(sprintf($this->mediaItemByName, $name));
+
+        return $this;
+    }
+
+    public function seeMoveButtonDisabled(): self
+    {
+        $I = $this;
+        $I->seeElement($this->moveButton, ['disabled' => true]);
+
+        return $this;
+    }
+
+    /**
+     * Moves the selected media with the move dialog, the folder is chosen by its visible name.
+     */
+    public function moveSelectedMediaTo(string $folderName): self
+    {
+        $I = $this;
+        $I->waitForElementClickable($this->moveButton);
+        $I->click($this->moveButton);
+        $I->waitForElementVisible($this->moveDialog);
+
+        $I->selectOption($this->moveDialogFolderSelect, $folderName);
+        $I->click($this->moveDialogConfirmButton);
+        $I->waitForAjax();
+
+        return $this;
+    }
+
+    public function dragMediaToLevelUp(string $name): self
+    {
+        $I = $this;
+        $locator = sprintf($this->mediaItemByName, $name);
+        $I->waitForElementVisible($locator);
+        $I->dragAndDrop($locator, $this->listLevelUp);
+        $I->waitForAjax();
 
         return $this;
     }

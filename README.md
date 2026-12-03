@@ -78,6 +78,20 @@ vendor/bin/oe-console oe:module:activate ddoemedialibrary
 Activation never replaces a fallback you configured yourself. Clear the setting and activate again to get
 the shipped placeholder back.
 
+## Moving media
+
+Folders in the media library are one level deep: they are created in the root folder and contain files.
+Files can be moved
+
+* into a folder: drag the file onto the folder, or select it and use **Move**,
+* out of a folder to the root folder: inside the folder, drag the file onto **Level up**, or use **Move**
+  and choose "Root",
+* to another folder: select the file and use **Move**. Several files can be selected with Ctrl/Cmd+click
+  and moved at once.
+
+Folders themselves can not be moved. A file that already exists in the target folder is renamed with a
+number suffix, e.g. `image_1.jpg`.
+
 # Development installation on OXID eShop SDK
 
 The installation instructions below are shown for the current [SDK](https://github.com/OXID-eSales/docker-eshop-sdk)

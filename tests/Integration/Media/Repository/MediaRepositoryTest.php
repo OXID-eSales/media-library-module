@@ -15,6 +15,7 @@ use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInt
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface;
 use OxidEsales\MediaLibrary\Image\DataTransfer\ImageSize;
 use OxidEsales\MediaLibrary\Media\DataType\Media;
+use OxidEsales\MediaLibrary\Media\DataType\MediaInterface;
 use OxidEsales\MediaLibrary\Media\Exception\MediaNotFoundException;
 use OxidEsales\MediaLibrary\Media\Exception\WrongMediaIdGivenException;
 use OxidEsales\MediaLibrary\Media\Repository\MediaFactoryInterface;
@@ -119,6 +120,22 @@ class MediaRepositoryTest extends RepositoryIntegrationTestCase
             $this->assertInstanceOf(Media::class, $oneItem);
             $this->assertSame('example' . ($firstListItemId - $key + 1), $oneItem->getOxid());
         }
+    }
+
+    #[Test]
+    public function getFoldersReturnsShopFoldersSortedByName(): void
+    {
+        $this->createTestItems(2, 'zFolder');
+        $this->createTestItems(1, 'aFolder');
+        $this->createTestItems(3, '');
+
+        $result = $this->getSutForShop(2)->getFolders();
+
+        $this->assertSame(
+            ['aFolderFilename', 'zFolderFilename'],
+            array_map(fn (MediaInterface $folder) => $folder->getFileName(), $result)
+        );
+        $this->assertSame([], $this->getSutForShop(3)->getFolders());
     }
 
     #[Test]

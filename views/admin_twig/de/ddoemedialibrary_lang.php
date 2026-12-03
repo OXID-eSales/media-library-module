@@ -59,6 +59,11 @@ $aLang = array(
     'DD_MEDIA_BREADCRUMB_ROOT'        => 'Stammverzeichnis',
 
     'DD_MEDIA_LEVEL_UP'               => 'Ebene hoch',
+    'DD_MEDIA_LEVEL_UP_DROP_HINT'     => 'Datei hierher ziehen, um sie in den übergeordneten Ordner zu verschieben',
+    'DD_MEDIA_MOVE_FILE_BTN'          => 'Verschieben',
+    'DD_MEDIA_MOVE_TITLE'             => 'Dateien verschieben',
+    'DD_MEDIA_MOVE_TO'                => 'Ausgewählte Dateien verschieben nach:',
+    'DD_MEDIA_MOVE_NO_TARGET'         => 'Es gibt keinen anderen Ordner, in den die Dateien verschoben werden können.',
     'DD_MEDIA_MOVE_FILE_ERR'          => 'Bild kann nicht verschoben werden, weil es in Verwendung ist!',
     'DD_MEDIA_RENAME_FILE_ERR'        => 'Bild oder Ordner kann nicht umbenannt werden, weil es in Verwendung ist!',
     'DD_MEDIA_IMG_URL'                => 'Bild-URL',

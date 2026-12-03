@@ -84,12 +84,19 @@ class MediaService implements MediaServiceInterface
     public function moveToFolder(string $mediaId, string $folderId): void
     {
         $media = $this->mediaRepository->getMediaById($mediaId);
-        $folder = $this->mediaRepository->getMediaById($folderId);
+        if ($media->getFolderId() === $folderId) {
+            return;
+        }
+
+        $folderName = '';
+        if ($folderId !== '') {
+            $folderName = $this->mediaRepository->getMediaById($folderId)->getFileName();
+        }
 
         $this->thumbnailService->deleteMediaThumbnails($media);
 
         $uniqueFileName = $this->mediaResource->getPossibleMediaFilePath(
-            folderName: $folder->getFileName(),
+            folderName: $folderName,
             fileName: $media->getFileName()
         );
 

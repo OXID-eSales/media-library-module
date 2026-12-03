@@ -12,6 +12,7 @@ import type {MediaListPage} from './types/MediaListPage.ts';
 import type {MediaActionResult} from './types/MediaActionResult.ts';
 import type {RenamedMedia} from './types/RenamedMedia.ts';
 import type {CreatedFolder} from './types/CreatedFolder.ts';
+import type {Folder} from './types/Folder.ts';
 import type {AltTexts, AltTextSaveResult} from './types/AltTexts.ts';
 
 const PAGE_SIZE = 18;
@@ -56,6 +57,13 @@ export default class MediaRequest implements MediaRequestInterface {
         const body = new URLSearchParams({sourceid: fileId, targetid: targetFolderId});
 
         return this.#post('moveFile', this.#mediaParams('movefile'), body);
+    }
+
+    async getFolders(): Promise<Folder[]> {
+        const response = await this.#fetch('getFolders', this.settings.getActionUrl(this.#mediaParams('folders')));
+        const data: {folders: Folder[]} = await response.json();
+
+        return data.folders;
     }
 
     async renameFile(id: string, newName: string): Promise<RenamedMedia> {

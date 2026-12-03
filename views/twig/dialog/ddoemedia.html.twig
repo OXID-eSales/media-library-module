@@ -45,7 +45,7 @@
             </ol>
 
             <div class="dd-media-list-folder-up ms-auto">
-                <button type="button" class="btn btn-link btn-sm dd-media-folder-up-action">{{ translate({ ident: "DD_MEDIA_LEVEL_UP" }) }} <i class="bi bi-arrow-up"></i></button>
+                <button type="button" class="btn btn-link btn-sm dd-media-folder-up-action" title="{{ translate({ ident: "DD_MEDIA_LEVEL_UP_DROP_HINT" }) }}">{{ translate({ ident: "DD_MEDIA_LEVEL_UP" }) }} <i class="bi bi-arrow-up"></i></button>
             </div>
         {% endset %}
 
@@ -62,6 +62,7 @@
                             </div>
 
                             <div class="btn-group btn-group-xs ms-auto gap-2">
+                                <button type="button" class="btn btn-outline-primary dd-media-move-action" disabled><i class="bi bi-folder-symlink"></i> {{ translate({ ident: "DD_MEDIA_MOVE_FILE_BTN" }) }}</button>
                                 <button type="button" class="btn btn-outline-primary dd-media-rename-action" disabled><i class="bi bi-cursor-text"></i> {{ translate({ ident: "DD_MEDIA_RENAME_FILE_FOLDER_BTN" }) }}</button>
                                 <button type="button" class="btn btn-outline-primary dd-media-remove-action" disabled><i class="bi bi-x-lg text-danger"></i> {{ translate({ ident: "DD_MEDIA_DELETE_FILE_FOLDER_BTN" }) }}</button>
                             </div>

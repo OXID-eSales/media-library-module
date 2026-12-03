@@ -229,13 +229,30 @@ class MediaController extends AdminDetailsController
         $sSourceFileID = $oRequest->getRequestEscapedParameter('sourceid');
         $sTargetFolderID = $oRequest->getRequestEscapedParameter('targetid');
 
-        if ($sSourceFileID && $sTargetFolderID) {
+        // An empty target folder id is the root folder.
+        if ($sSourceFileID && $sTargetFolderID !== null) {
             $mediaService->moveToFolder($sSourceFileID, $sTargetFolderID);
             $blReturn = true;
         }
 
         $responseService = $this->getService(ResponseInterface::class);
         $responseService->responseAsJson(['success' => $blReturn, 'msg' => $sMsg]);
+    }
+
+    /**
+     * Lists the folders media can be moved to, the root folder is not part of the list.
+     */
+    public function folders(): void
+    {
+        $folders = [];
+        foreach ($this->getService(MediaRepositoryInterface::class)->getFolders() as $folder) {
+            $folders[] = [
+                'id' => $folder->getOxid(),
+                'name' => $folder->getFileName(),
+            ];
+        }
+
+        $this->getService(ResponseInterface::class)->responseAsJson(['folders' => $folders]);
     }
 
     /**

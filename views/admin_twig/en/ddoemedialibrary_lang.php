@@ -59,6 +59,11 @@ $aLang = array(
     'DD_MEDIA_BREADCRUMB_ROOT'        => 'Root',
 
     'DD_MEDIA_LEVEL_UP'               => 'Level up',
+    'DD_MEDIA_LEVEL_UP_DROP_HINT'     => 'Drop a file here to move it to the parent folder',
+    'DD_MEDIA_MOVE_FILE_BTN'          => 'Move',
+    'DD_MEDIA_MOVE_TITLE'             => 'Move files',
+    'DD_MEDIA_MOVE_TO'                => 'Move the selected files to:',
+    'DD_MEDIA_MOVE_NO_TARGET'         => 'There is no other folder to move the files to.',
     'DD_MEDIA_MOVE_FILE_ERR'          => 'Image can not be moved because it is in use!',
     'DD_MEDIA_RENAME_FILE_ERR'        => 'Image or folder can not be renamed because it is in use!',
     'DD_MEDIA_IMG_URL'                => 'Image URL',

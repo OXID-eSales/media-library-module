@@ -244,6 +244,65 @@ class MediaServiceTest extends TestCase
     }
 
     #[Test]
+    public function moveToRootFolder(): void
+    {
+        $sut = $this->getSut(
+            mediaRepository: $repositorySpy = $this->createMock(MediaRepositoryInterface::class),
+            fileSystemService: $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class),
+            mediaResource: $mediaResource = $this->createStub(MediaResourceInterface::class),
+            thumbnailService: $thumbnailServiceSpy = $this->createMock(ThumbnailServiceInterface::class),
+            mediaObjectResource: $mediaObjectResource = $this->createStub(MediaObjectResourceInterface::class),
+        );
+
+        $mediaId = uniqid();
+        $mediaFileName = uniqid() . '.jpg';
+        $mediaStub = $this->createStub(MediaInterface::class);
+        $mediaStub->method('getFolderId')->willReturn(uniqid());
+        $mediaStub->method('getFileName')->willReturn($mediaFileName);
+
+        $repositorySpy->expects($this->once())->method('getMediaById')->with($mediaId)->willReturn($mediaStub);
+        $repositorySpy->expects($this->never())->method('renameMedia');
+        $repositorySpy->expects($this->once())->method('changeMediaFolderId')->with($mediaId, '');
+
+        $thumbnailServiceSpy->expects($this->once())->method('deleteMediaThumbnails')->with($mediaStub);
+
+        $oldPath = uniqid();
+        $mediaObjectResource->method('getPathToMedia')->willReturn($oldPath);
+
+        $newPath = 'mediaPath/' . $mediaFileName;
+        $mediaResource->method('getPossibleMediaFilePath')
+            ->with('', $mediaFileName)
+            ->willReturn(new FilePath($newPath));
+
+        $fileSystemSpy->expects($this->once())->method('rename')->with($oldPath, $newPath);
+
+        $sut->moveToFolder($mediaId, '');
+    }
+
+    #[Test]
+    public function moveToFolderTheMediaIsAlreadyInDoesNothing(): void
+    {
+        $sut = $this->getSut(
+            mediaRepository: $repositorySpy = $this->createMock(MediaRepositoryInterface::class),
+            fileSystemService: $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class),
+            thumbnailService: $thumbnailServiceSpy = $this->createMock(ThumbnailServiceInterface::class),
+        );
+
+        $mediaId = uniqid();
+        $folderId = uniqid();
+        $mediaStub = $this->createStub(MediaInterface::class);
+        $mediaStub->method('getFolderId')->willReturn($folderId);
+
+        $repositorySpy->method('getMediaById')->with($mediaId)->willReturn($mediaStub);
+        $repositorySpy->expects($this->never())->method('renameMedia');
+        $repositorySpy->expects($this->never())->method('changeMediaFolderId');
+        $thumbnailServiceSpy->expects($this->never())->method('deleteMediaThumbnails');
+        $fileSystemSpy->expects($this->never())->method('rename');
+
+        $sut->moveToFolder($mediaId, $folderId);
+    }
+
+    #[Test]
     public function uploadNew(): void
     {
         $sut = $this->getSut(

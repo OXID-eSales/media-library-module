@@ -11,7 +11,13 @@ import {InteractionInterface} from '../interaction/InteractionInterface.ts';
 import {LanguageInterface} from '../language/LanguageInterface.ts';
 
 /**
+ * The shop identifies the root folder by an empty folder id.
+ */
+const ROOT_FOLDER_ID = '';
+
+/**
  * Uses the jQuery UI draggable and droppable widgets, jQuery and jQuery UI are loaded as globals.
+ * Drop targets are styled by the ui-droppable-active and ui-droppable-hover classes jQuery UI sets.
  */
 @injectable()
 export default class DragDropHandler implements DragDropHandlerInterface {
@@ -23,7 +29,6 @@ export default class DragDropHandler implements DragDropHandlerInterface {
     ) {}
 
     makeMovable(item: HTMLElement): void {
-        // todo: moving a file to the parent folder
         if (this.store.get(item, 'filetype') === 'directory') {
             this.#makeDropTarget(item);
         } else {
@@ -31,23 +36,39 @@ export default class DragDropHandler implements DragDropHandlerInterface {
         }
     }
 
-    async moveFile(fileItem: HTMLElement, folderItem: HTMLElement): Promise<void> {
+    makeRootFolderDropTarget(target: HTMLElement): void {
+        $(target).droppable({
+            // The target is smaller than the dragged item, so the mouse pointer decides about the drop.
+            tolerance: 'pointer',
+            drop: (_event, ui) => {
+                const fileItem = ui.draggable[0];
+                if (fileItem) {
+                    void this.moveFile(fileItem, ROOT_FOLDER_ID);
+                }
+            },
+        });
+    }
+
+    async moveFile(fileItem: HTMLElement, folderId: string): Promise<boolean> {
         const fileId = this.store.get(fileItem, 'id');
-        const folderId = this.store.get(folderItem, 'id');
-        if (!fileId || !folderId) {
-            return;
+        if (!fileId) {
+            return false;
         }
 
         try {
             const result = await this.mediaRequest.moveFile(fileId, folderId);
             if (result.success) {
                 fileItem.parentElement?.remove();
-            } else if (result.msg) {
+                return true;
+            }
+            if (result.msg) {
                 this.interaction.alert(this.language.translate(result.msg));
             }
         } catch {
             // MediaRequest logs the error.
         }
+
+        return false;
     }
 
     #makeDraggable(item: HTMLElement): void {
@@ -64,11 +85,11 @@ export default class DragDropHandler implements DragDropHandlerInterface {
 
     #makeDropTarget(folderItem: HTMLElement): void {
         $(folderItem).droppable({
-            hoverClass: 'ui-state-hover',
             drop: (_event, ui) => {
                 const fileItem = ui.draggable[0];
-                if (fileItem) {
-                    void this.moveFile(fileItem, folderItem);
+                const folderId = this.store.get(folderItem, 'id');
+                if (fileItem && folderId) {
+                    void this.moveFile(fileItem, folderId);
                 }
             },
         });

@@ -44,6 +44,49 @@ describe('DragDropHandler', () => {
         });
     });
 
+    describe('folder drop target', () => {
+        it('should move a dropped file into the folder', async () => {
+            const fileId = crypto.randomUUID();
+            const folderId = crypto.randomUUID();
+            const store = new DataStore();
+            const fileItem = prepareItem(store, {id: fileId, filetype: 'image/jpeg'});
+            const folderItem = prepareItem(store, {id: folderId, filetype: 'directory'});
+            const mediaRequestSpy = prepareMediaRequestMock();
+
+            getSut({store, mediaRequest: mediaRequestSpy}).makeMovable(folderItem);
+            dropOn(folderItem, fileItem);
+
+            await vi.waitFor(() => expect(fileItem.isConnected).toBe(false));
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, folderId);
+        });
+    });
+
+    describe('makeRootFolderDropTarget', () => {
+        it('should make the element a drop target', () => {
+            const target = document.createElement('button');
+            document.body.append(target);
+
+            getSut().makeRootFolderDropTarget(target);
+
+            expect(target.classList.contains('ui-droppable')).toBe(true);
+        });
+
+        it('should move a dropped file to the root folder', async () => {
+            const fileId = crypto.randomUUID();
+            const store = new DataStore();
+            const fileItem = prepareItem(store, {id: fileId, filetype: 'image/jpeg'});
+            const mediaRequestSpy = prepareMediaRequestMock();
+            const target = document.createElement('button');
+            document.body.append(target);
+
+            getSut({store, mediaRequest: mediaRequestSpy}).makeRootFolderDropTarget(target);
+            dropOn(target, fileItem);
+
+            await vi.waitFor(() => expect(fileItem.isConnected).toBe(false));
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, '');
+        });
+    });
+
     describe('moveFile', () => {
         it('should move the file into the folder', async () => {
             const fileId = crypto.randomUUID();
@@ -52,12 +95,10 @@ describe('DragDropHandler', () => {
             const mediaRequestSpy = prepareMediaRequestMock();
             const sut = getSut({store, mediaRequest: mediaRequestSpy});
 
-            await sut.moveFile(
-                prepareItem(store, {id: fileId, filetype: 'image/jpeg'}),
-                prepareItem(store, {id: folderId, filetype: 'directory'}),
-            );
+            const moved = await sut.moveFile(prepareItem(store, {id: fileId, filetype: 'image/jpeg'}), folderId);
 
             expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, folderId);
+            expect(moved).toBe(true);
         });
 
         it('should remove the file from the list when it was moved', async () => {
@@ -65,10 +106,10 @@ describe('DragDropHandler', () => {
             const fileItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'});
             const sut = getSut({store});
 
-            await sut.moveFile(fileItem, prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}));
+            await sut.moveFile(fileItem, crypto.randomUUID());
 
             expect(fileItem.isConnected).toBe(false);
-            expect(document.querySelectorAll('.dd-media-col')).toHaveLength(1);
+            expect(document.querySelectorAll('.dd-media-col')).toHaveLength(0);
         });
 
         it('should show the error the shop sent when the file was not moved', async () => {
@@ -82,7 +123,7 @@ describe('DragDropHandler', () => {
                 interaction: interactionSpy,
             });
 
-            await sut.moveFile(fileItem, prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}));
+            await sut.moveFile(fileItem, crypto.randomUUID());
 
             expect(interactionSpy.alert).toHaveBeenCalledWith(`[${msg}]`);
             expect(fileItem.isConnected).toBe(true);
@@ -95,7 +136,7 @@ describe('DragDropHandler', () => {
             vi.mocked(mediaRequest.moveFile).mockRejectedValue(new Error(crypto.randomUUID()));
             const sut = getSut({store, mediaRequest});
 
-            await sut.moveFile(fileItem, prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}));
+            await sut.moveFile(fileItem, crypto.randomUUID());
 
             expect(fileItem.isConnected).toBe(true);
         });
@@ -105,12 +146,10 @@ describe('DragDropHandler', () => {
             const mediaRequestSpy = prepareMediaRequestMock();
             const sut = getSut({store, mediaRequest: mediaRequestSpy});
 
-            await sut.moveFile(
-                prepareItem(store, {filetype: 'image/jpeg'}),
-                prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}),
-            );
+            const moved = await sut.moveFile(prepareItem(store, {filetype: 'image/jpeg'}), crypto.randomUUID());
 
             expect(mediaRequestSpy.moveFile).not.toHaveBeenCalled();
+            expect(moved).toBe(false);
         });
     });
 
@@ -128,6 +167,14 @@ describe('DragDropHandler', () => {
         store.setMultiple(item, data);
 
         return item;
+    };
+
+    /**
+     * Calls the drop handler of the target like jQuery UI does when an item is dropped on it.
+     */
+    const dropOn = (target: HTMLElement, item: HTMLElement): void => {
+        const drop = $(target).droppable('option', 'drop') as (event: unknown, ui: {draggable: JQuery}) => void;
+        drop($.Event('drop'), {draggable: $(item)});
     };
 
     const prepareMediaRequestMock = ({

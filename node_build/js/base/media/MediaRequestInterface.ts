@@ -7,6 +7,7 @@ import type {MediaListPage} from './types/MediaListPage.ts';
 import type {MediaActionResult} from './types/MediaActionResult.ts';
 import type {RenamedMedia} from './types/RenamedMedia.ts';
 import type {CreatedFolder} from './types/CreatedFolder.ts';
+import type {Folder} from './types/Folder.ts';
 import type {AltTexts, AltTextSaveResult} from './types/AltTexts.ts';
 
 export const MediaRequestInterface = Symbol('MediaRequestInterface');
@@ -26,7 +27,15 @@ export interface MediaRequestInterface {
      */
     fetchMoreFiles(page: number, folderId: string): Promise<MediaListPage>;
 
+    /**
+     * Moves the file into the folder, an empty folder id is the root folder.
+     */
     moveFile(fileId: string, targetFolderId: string): Promise<MediaActionResult>;
+
+    /**
+     * Returns all folders sorted by name, without the root folder.
+     */
+    getFolders(): Promise<Folder[]>;
 
     renameFile(id: string, newName: string): Promise<RenamedMedia>;
 

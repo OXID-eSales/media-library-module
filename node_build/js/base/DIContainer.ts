@@ -13,5 +13,6 @@ import './interaction/services.ts';
 import './media/services.ts';
 import './altText/services.ts';
 import './dragDrop/services.ts';
+import './move/services.ts';
 
 export {container as DIContainer};
