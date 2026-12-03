@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `DocumentNameValidatorChain` now implements `DirectoryNameValidatorChainInterface` and `FileNameValidatorChainInterface`, matching the service ids it is registered under
 - Media could be moved into a folder, but not out of it again. `MediaServiceInterface::moveToFolder()` and the `movefile` action accept an empty folder id for the root folder now
 - Moving media into the folder it is already in renamed the file, it is left unchanged now
+- Folders were not highlighted while a file is dragged over them
 
 ## [6.0.0] - 2026-10-08
 

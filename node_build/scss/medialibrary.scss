@@ -285,7 +285,7 @@ $items-gutter-width: 12px;
             box-shadow: 0 0 0 3px #fff inset, 0 0 0 4px rgba(0, 0, 0, 0.1);
         }
 
-        &.active, &.ui-state-hover {
+        &.active, &.ui-droppable-hover {
             box-shadow: 0 0 0 3px #fff inset, 0 0 0 4px $primary;
         }
 

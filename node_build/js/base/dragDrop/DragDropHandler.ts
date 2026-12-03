@@ -12,6 +12,7 @@ import {LanguageInterface} from '../language/LanguageInterface.ts';
 
 /**
  * Uses the jQuery UI draggable and droppable widgets, jQuery and jQuery UI are loaded as globals.
+ * A drop target gets the jQuery UI default classes ui-droppable-active and ui-droppable-hover while a file is dragged.
  */
 @injectable()
 export default class DragDropHandler implements DragDropHandlerInterface {
@@ -64,7 +65,6 @@ export default class DragDropHandler implements DragDropHandlerInterface {
 
     #makeDropTarget(folderItem: HTMLElement): void {
         $(folderItem).droppable({
-            hoverClass: 'ui-state-hover',
             drop: (_event, ui) => {
                 const fileItem = ui.draggable[0];
                 if (fileItem) {
