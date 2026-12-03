@@ -229,7 +229,7 @@ class MediaController extends AdminDetailsController
         $sSourceFileID = $oRequest->getRequestEscapedParameter('sourceid');
         $sTargetFolderID = $oRequest->getRequestEscapedParameter('targetid');
 
-        if ($sSourceFileID && $sTargetFolderID) {
+        if ($sSourceFileID && $sTargetFolderID !== null) {
             $mediaService->moveToFolder($sSourceFileID, $sTargetFolderID);
             $blReturn = true;
         }

@@ -19,6 +19,9 @@ interface MediaServiceInterface
 
     public function rename(string $mediaId, string $newMediaName): MediaDataType;
 
+    /**
+     * Moves the media into the folder, an empty folder id moves it to the root folder.
+     */
     public function moveToFolder(string $mediaId, string $folderId): void;
 
     /**
