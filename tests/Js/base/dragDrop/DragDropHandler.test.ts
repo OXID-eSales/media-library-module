@@ -44,6 +44,60 @@ describe('DragDropHandler', () => {
         });
     });
 
+    describe('dropping on a folder', () => {
+        it('should move only the dropped file when it is not selected', async () => {
+            const store = new DataStore();
+            const fileItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'});
+            const selectedItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'}, true);
+            const folderItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'});
+            const mediaRequestSpy = prepareMediaRequestMock();
+
+            getSut({store, mediaRequest: mediaRequestSpy}).makeMovable(folderItem);
+            dropOn(folderItem, fileItem);
+
+            await vi.waitFor(() => expect(fileItem.isConnected).toBe(false));
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledOnce();
+            expect(selectedItem.isConnected).toBe(true);
+        });
+
+        it('should move all selected files when a selected file is dropped', async () => {
+            const folderId = crypto.randomUUID();
+            const firstId = crypto.randomUUID();
+            const secondId = crypto.randomUUID();
+            const store = new DataStore();
+            const firstItem = prepareItem(store, {id: firstId, filetype: 'image/jpeg'}, true);
+            const secondItem = prepareItem(store, {id: secondId, filetype: 'image/png'}, true);
+            const notSelectedItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/png'});
+            const folderItem = prepareItem(store, {id: folderId, filetype: 'directory'});
+            const mediaRequestSpy = prepareMediaRequestMock();
+
+            getSut({store, mediaRequest: mediaRequestSpy}).makeMovable(folderItem);
+            dropOn(folderItem, secondItem);
+
+            await vi.waitFor(() => expect(secondItem.isConnected).toBe(false));
+            expect(firstItem.isConnected).toBe(false);
+            expect(notSelectedItem.isConnected).toBe(true);
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledTimes(2);
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(firstId, folderId);
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(secondId, folderId);
+        });
+
+        it('should not move selected folders with the selected files', async () => {
+            const store = new DataStore();
+            const fileItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'}, true);
+            const selectedFolderItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}, true);
+            const folderItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'});
+            const mediaRequestSpy = prepareMediaRequestMock();
+
+            getSut({store, mediaRequest: mediaRequestSpy}).makeMovable(folderItem);
+            dropOn(folderItem, fileItem);
+
+            await vi.waitFor(() => expect(fileItem.isConnected).toBe(false));
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledOnce();
+            expect(selectedFolderItem.isConnected).toBe(true);
+        });
+    });
+
     describe('moveFile', () => {
         it('should move the file into the folder', async () => {
             const fileId = crypto.randomUUID();
@@ -144,17 +198,29 @@ describe('DragDropHandler', () => {
     /**
      * A media item in its list column, like uiRenderer.addMediaItem() creates it.
      */
-    const prepareItem = (store: DataStoreInterface, data: {id?: string; filetype: string}): HTMLElement => {
+    const prepareItem = (
+        store: DataStoreInterface,
+        data: {id?: string; filetype: string},
+        selected = false,
+    ): HTMLElement => {
         const column = document.createElement('div');
         column.className = 'dd-media-col';
         const item = document.createElement('a');
-        item.className = 'dd-media-item';
+        item.className = selected ? 'dd-media-item active' : 'dd-media-item';
         column.append(item);
         document.body.append(column);
 
         store.setMultiple(item, data);
 
         return item;
+    };
+
+    /**
+     * Calls the drop handler of the target like jQuery UI does when an item is dropped on it.
+     */
+    const dropOn = (target: HTMLElement, item: HTMLElement): void => {
+        const drop = $(target).droppable('option', 'drop') as (event: unknown, ui: {draggable: JQuery}) => void;
+        drop($.Event('drop'), {draggable: $(item)});
     };
 
     const prepareMediaRequestMock = ({

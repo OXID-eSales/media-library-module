@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   - Console warning for `container.afterResolution()` callbacks whose service is not registered yet when the page is loaded, e.g. because of a mistyped `Symbol.for` key
 - The main media library template includes the import map, so the media library can use the shared DI container
 - A "..." item for the parent folder is shown first in a subfolder: drop a file on it to move the file out of the subfolder, click it to open the parent folder
+- With multiple selection enabled, dragging a selected file onto a folder moves all selected files; selected folders stay where they are
 
 ### Changed
 - Drop usage of deprecated shop `Request` class from module Request service

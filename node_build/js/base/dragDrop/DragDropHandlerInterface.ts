@@ -8,6 +8,7 @@ export const DragDropHandlerInterface = Symbol('DragDropHandlerInterface');
 export interface DragDropHandlerInterface {
     /**
      * Makes a file draggable, or a folder a drop target for files.
+     * Dropping a selected file moves all selected files.
      */
     makeMovable(item: HTMLElement): void;
 

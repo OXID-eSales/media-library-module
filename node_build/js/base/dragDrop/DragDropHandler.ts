@@ -67,10 +67,33 @@ export default class DragDropHandler implements DragDropHandlerInterface {
             drop: (_event, ui) => {
                 const fileItem = ui.draggable[0];
                 if (fileItem) {
-                    void this.moveFile(fileItem, folderItem);
+                    void this.#moveFiles(this.#getFilesToMove(fileItem), folderItem);
                 }
             },
         });
+    }
+
+    /**
+     * A dragged file which is part of the selection takes all selected files with it, folders can't be moved.
+     */
+    #getFilesToMove(fileItem: HTMLElement): HTMLElement[] {
+        if (!fileItem.classList.contains('active')) {
+            return [fileItem];
+        }
+
+        const list = fileItem.closest('.dd-media-list-items') ?? document;
+
+        return [...list.querySelectorAll<HTMLElement>('.dd-media-item.active')]
+            .filter(item => this.store.get(item, 'filetype') !== 'directory');
+    }
+
+    /**
+     * One after the other, so the shop can give each file a unique name in the folder.
+     */
+    async #moveFiles(fileItems: HTMLElement[], folderItem: HTMLElement): Promise<void> {
+        for (const fileItem of fileItems) {
+            await this.moveFile(fileItem, folderItem);
+        }
     }
 
     /**
