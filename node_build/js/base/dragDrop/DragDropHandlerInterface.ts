@@ -13,6 +13,7 @@ export interface DragDropHandlerInterface {
 
     /**
      * Moves the file into the folder and removes it from the list on success.
+     * A folder item with an empty id is the root folder.
      */
     moveFile(fileItem: HTMLElement, folderItem: HTMLElement): Promise<void>;
 }

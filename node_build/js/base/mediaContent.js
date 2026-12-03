@@ -46,6 +46,9 @@ export default class MediaContent {
 
             this._updateMediaState(dialog);
             this._initFolderActions(dialog, folderId);
+            if (folderId) {
+                this.ui.addParentFolderItem();
+            }
             this._initRemoveAction(dialog);
             this._initRenameAction(dialog);
             this._initItemClickHandlers(dialog);
@@ -102,6 +105,9 @@ export default class MediaContent {
 
             items.forEach(item => {
                 const mediaItem = item.querySelector('.dd-media-item');
+                if (mediaItem.classList.contains('dd-media-parent-item')) {
+                    return;
+                }
                 const fileName = this.store.get(mediaItem, 'file') || '';
                 const mediaId = this.store.get(mediaItem, 'id') || '';
                 if (!searchValue || fileName.toLowerCase().includes(searchValue) || mediaId.toLowerCase().includes(searchValue)) {
@@ -124,6 +130,11 @@ export default class MediaContent {
             e.preventDefault();
 
             if (target.closest('.dz-error')) {
+                return;
+            }
+
+            if (target.classList.contains('dd-media-parent-item')) {
+                this.refreshMedia();
                 return;
             }
 
@@ -174,6 +185,10 @@ export default class MediaContent {
         media.addEventListener('dblclick', (e) => {
             const target = e.target.closest('.dd-media-item');
             e.preventDefault();
+
+            if (!target) {
+                return;
+            }
 
             if (this.store.get(target, 'filetype') === 'directory') {
                 this.refreshMedia(this.store.get(target, 'id'));

@@ -24,7 +24,6 @@ export default class DragDropHandler implements DragDropHandlerInterface {
     ) {}
 
     makeMovable(item: HTMLElement): void {
-        // todo: moving a file to the parent folder
         if (this.store.get(item, 'filetype') === 'directory') {
             this.#makeDropTarget(item);
         } else {
@@ -35,7 +34,7 @@ export default class DragDropHandler implements DragDropHandlerInterface {
     async moveFile(fileItem: HTMLElement, folderItem: HTMLElement): Promise<void> {
         const fileId = this.store.get(fileItem, 'id');
         const folderId = this.store.get(folderItem, 'id');
-        if (!fileId || !folderId) {
+        if (!fileId || folderId === undefined) {
             return;
         }
 

@@ -97,6 +97,39 @@ final class MediaLibraryCest
             ->deleteDirectory(1);
     }
 
+    public function testMoveMediaIntoAndOutOfDirectory(MediaLibraryAcceptanceTester $I): void
+    {
+        $I->wantToTest('Media can be moved into a directory and back to the parent directory');
+
+        $directory = 'movefolder';
+
+        $I->loginAdmin();
+        $I->openMediaLibrary()
+            ->createDirectory($directory)
+            ->switchToUploadTab()
+            ->uploadImage($this->testImage)
+            ->switchToMediaListTab()
+            ->dontSeeParentDirectory();
+
+        $I->dragMediaToDirectory($this->searchImage, $directory)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->openDirectory($directory)
+            ->seeMediaInList($this->searchImage)
+            ->dragMediaToParentDirectory($this->searchImage)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->openParentDirectory()
+            ->dontSeeParentDirectory()
+            ->seeMediaInList($this->searchImage)
+            ->selectMediaByName($this->searchImage)
+            ->deleteSelectedMedia();
+
+        $I->selectMediaByName($directory)
+            ->tryToDeleteSelectedMedia()
+            ->dontSeeMediaInList($directory);
+    }
+
     public function testAltTextFunctionality(MediaLibraryAcceptanceTester $I): void
     {
         $I->wantToTest('Alt text can be set, saved, and persists for a media item');

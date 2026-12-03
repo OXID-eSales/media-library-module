@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   - Import map template `@ddoemedialibrary/di/importmap.html.twig`, mapping `tsyringe` to the shared runtime. Every page loading scripts which import `tsyringe` has to include it before the first module script
   - Console warning for `container.afterResolution()` callbacks whose service is not registered yet when the page is loaded, e.g. because of a mistyped `Symbol.for` key
 - The main media library template includes the import map, so the media library can use the shared DI container
+- A "..." item for the parent folder is shown first in a subfolder: drop a file on it to move the file out of the subfolder, click it to open the parent folder
 
 ### Changed
 - Drop usage of deprecated shop `Request` class from module Request service

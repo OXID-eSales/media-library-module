@@ -122,5 +122,23 @@ export default class UIRenderer {
         }
 
         this.dd.makeMovable(item);
+
+        return item;
+    }
+
+    /**
+     * Adds the "..." item for the parent folder at the top of a subfolder list, a click on it opens the parent folder.
+     * Subfolders only exist in the root folder, so the parent folder is always the root folder.
+     */
+    addParentFolderItem() {
+        const item = this.addMediaItem({
+            id: '',
+            file: '...',
+            filetype: 'directory',
+            filesize: 0,
+            thumb: '',
+            imagesize: '',
+        }, true);
+        item.classList.add('dd-media-parent-item');
     }
 }

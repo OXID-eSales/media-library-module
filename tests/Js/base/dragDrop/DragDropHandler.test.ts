@@ -60,6 +60,33 @@ describe('DragDropHandler', () => {
             expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, folderId);
         });
 
+        it('should move the file to the root folder when dropped on the parent folder item', async () => {
+            const fileId = crypto.randomUUID();
+            const store = new DataStore();
+            const mediaRequestSpy = prepareMediaRequestMock();
+            const sut = getSut({store, mediaRequest: mediaRequestSpy});
+
+            await sut.moveFile(
+                prepareItem(store, {id: fileId, filetype: 'image/jpeg'}),
+                prepareItem(store, {id: '', filetype: 'directory'}),
+            );
+
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, '');
+        });
+
+        it('should not send a request for a folder item without id', async () => {
+            const store = new DataStore();
+            const mediaRequestSpy = prepareMediaRequestMock();
+            const sut = getSut({store, mediaRequest: mediaRequestSpy});
+
+            await sut.moveFile(
+                prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'}),
+                prepareItem(store, {filetype: 'directory'}),
+            );
+
+            expect(mediaRequestSpy.moveFile).not.toHaveBeenCalled();
+        });
+
         it('should remove the file from the list when it was moved', async () => {
             const store = new DataStore();
             const fileItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'});

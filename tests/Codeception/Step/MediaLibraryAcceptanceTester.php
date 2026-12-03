@@ -36,11 +36,13 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
     private string $removeDirectoryButton = "//div[contains(@class, 'dd-media-list-toolbar')]//button[contains(@class, 'dd-media-remove-action')]";
     private string $removeDirectoryConfirmButton = "//div[@class='modal-content']//button[contains(@class, 'btn-primary')]";
     private string $searchFieldKeyUpScript = "document.querySelector('%s').dispatchEvent(new KeyboardEvent('keyup'));";
-    private string $visibleImageSelect = "//div[contains(@class, 'dd-media-list-items')]//div[contains(@class, 'dd-media-col') and not(contains(@style, 'display: none')) and not(ancestor::div[contains(@class, 'dd-media-dz-helper')])]//a[contains(@class, 'dd-media-item')]";
+    private string $visibleImageSelect = "//div[contains(@class, 'dd-media-list-items')]//div[contains(@class, 'dd-media-col') and not(contains(@style, 'display: none')) and not(ancestor::div[contains(@class, 'dd-media-dz-helper')])]//a[contains(@class, 'dd-media-item') and not(contains(@class, 'dd-media-parent-item'))]";
     private string $mediaDetailsForm = "//form[contains(@class, 'dd-media-details-form')]";
     private string $mediaDetailsFormById = "//form[contains(@class, 'dd-media-details-form')][@data-media-id='%s']";
     private string $alertModalBody = "//div[contains(@class, 'dd-modal-confirm')]//div[contains(@class, 'modal-body')]";
     private string $alertModalOkButton = "//div[contains(@class, 'dd-modal-confirm')]//div[contains(@class, 'modal-footer')]//button[contains(@class, 'btn-primary')]";
+    private string $mediaItemByName = "//div[contains(@class, 'dd-media-list-items')]//a[contains(@class, 'dd-media-item')][.//div[contains(@class, 'dd-media-item-label')]//span[starts-with(normalize-space(), '%s')]]";
+    private string $parentFolderItem = "//div[contains(@class, 'dd-media-list-items')]//a[contains(@class, 'dd-media-parent-item')]";
     // phpcs:enable
 
     public function openMediaLibrary(): self
@@ -78,7 +80,7 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
         return $this;
     }
 
-    public function createDirectory(): self
+    public function createDirectory(string $directoryTitle = ''): self
     {
         $I = $this;
         $I->see(Translator::translate('DD_MEDIA_NEW_FOLDER'));
@@ -88,7 +90,7 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
         $I->wait(0.3); // animation
         $I->waitForElement($this->createDirectoryModal);
 
-        $I->fillField($this->createDirectoryField, $this->directoryTitle);
+        $I->fillField($this->createDirectoryField, $directoryTitle ?: $this->directoryTitle);
         $I->retryClick($this->modalConfirmButton);
 
         $I->waitForAjax();
@@ -115,6 +117,85 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
             $I->click($this->directoryLevelUp);
             $I->waitForAjax();
         }
+
+        return $this;
+    }
+
+    public function openDirectory(string $directoryTitle): self
+    {
+        $I = $this;
+        $locator = sprintf($this->mediaItemByName, $directoryTitle);
+        $I->waitForElementVisible($locator);
+        $I->doubleClick($locator);
+        $I->waitForAjax();
+        $I->waitForElementVisible($this->parentFolderItem);
+
+        return $this;
+    }
+
+    public function openParentDirectory(): self
+    {
+        $I = $this;
+        $I->waitForElementClickable($this->parentFolderItem);
+        $I->click($this->parentFolderItem);
+        $I->waitForAjax();
+        $I->waitForElementNotVisible($this->parentFolderItem);
+
+        return $this;
+    }
+
+    public function dontSeeParentDirectory(): self
+    {
+        $I = $this;
+        $I->dontSeeElement($this->parentFolderItem);
+
+        return $this;
+    }
+
+    public function selectMediaByName(string $name): self
+    {
+        $I = $this;
+        $locator = sprintf($this->mediaItemByName, $name);
+        $I->waitForElementVisible($locator);
+        $I->click($locator);
+
+        return $this;
+    }
+
+    public function seeMediaInList(string $name): self
+    {
+        $I = $this;
+        $I->waitForElementVisible(sprintf($this->mediaItemByName, $name));
+
+        return $this;
+    }
+
+    public function dontSeeMediaInList(string $name): self
+    {
+        $I = $this;
+        $I->waitForElementNotVisible(sprintf($this->mediaItemByName, $name));
+
+        return $this;
+    }
+
+    public function dragMediaToDirectory(string $name, string $directoryTitle): self
+    {
+        $I = $this;
+        $locator = sprintf($this->mediaItemByName, $name);
+        $I->waitForElementVisible($locator);
+        $I->dragAndDrop($locator, sprintf($this->mediaItemByName, $directoryTitle));
+        $I->waitForAjax();
+
+        return $this;
+    }
+
+    public function dragMediaToParentDirectory(string $name): self
+    {
+        $I = $this;
+        $locator = sprintf($this->mediaItemByName, $name);
+        $I->waitForElementVisible($locator);
+        $I->dragAndDrop($locator, $this->parentFolderItem);
+        $I->waitForAjax();
 
         return $this;
     }
