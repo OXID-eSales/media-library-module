@@ -40,7 +40,11 @@
                 <li class="breadcrumb-item">{{ translate({ ident: "DD_MEDIA_BREADCRUMB_PATH" }) }}:</li>
 
                 {% for oneBreadcrumb in breadcrumbs %}
-                    <li class="breadcrumb-item {% if oneBreadcrumb.isActive %}active{% endif %}">{{ oneBreadcrumb.getName }}</li>
+                    {% if loop.first and not oneBreadcrumb.isActive %}
+                        <li class="breadcrumb-item"><button type="button" class="btn btn-link dd-media-breadcrumb-root-action">{{ oneBreadcrumb.getName }}</button></li>
+                    {% else %}
+                        <li class="breadcrumb-item {% if oneBreadcrumb.isActive %}active{% endif %}">{{ oneBreadcrumb.getName }}</li>
+                    {% endif %}
                 {% endfor %}
             </ol>
 
@@ -62,6 +66,7 @@
                             </div>
 
                             <div class="btn-group btn-group-xs ms-auto gap-2">
+                                <button type="button" class="btn btn-outline-primary dd-media-move-action" disabled><i class="bi bi-folder-symlink"></i> {{ translate({ ident: "DD_MEDIA_MOVE_FILE_BTN" }) }}</button>
                                 <button type="button" class="btn btn-outline-primary dd-media-rename-action" disabled><i class="bi bi-cursor-text"></i> {{ translate({ ident: "DD_MEDIA_RENAME_FILE_FOLDER_BTN" }) }}</button>
                                 <button type="button" class="btn btn-outline-primary dd-media-remove-action" disabled><i class="bi bi-x-lg text-danger"></i> {{ translate({ ident: "DD_MEDIA_DELETE_FILE_FOLDER_BTN" }) }}</button>
                             </div>

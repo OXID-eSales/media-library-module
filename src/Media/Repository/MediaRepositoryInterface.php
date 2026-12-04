@@ -16,6 +16,13 @@ interface MediaRepositoryInterface
     public function getFolderMedia(string $folderId, int $start, int $limit = 18): array;
 
     /**
+     * Returns the folders of the current shop, sorted by name.
+     *
+     * @return array<MediaInterface>
+     */
+    public function getFolders(): array;
+
+    /**
      * @throws MediaNotFoundException
      */
     public function getMediaById(string $mediaId): MediaInterface;

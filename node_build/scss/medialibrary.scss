@@ -129,6 +129,14 @@ $items-gutter-width: 12px;
             margin: 0;
         }
 
+        .dd-media-breadcrumb-root-action {
+            padding: 0;
+            border: 0;
+            font-size: inherit;
+            line-height: inherit;
+            vertical-align: baseline;
+        }
+
         .dd-media-list-folder-up {
             > .btn {
                 font-size: inherit;

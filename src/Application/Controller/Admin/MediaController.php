@@ -239,6 +239,22 @@ class MediaController extends AdminDetailsController
     }
 
     /**
+     * Lists the folders media can be moved to, the root folder is not part of the list.
+     */
+    public function folders(): void
+    {
+        $folders = [];
+        foreach ($this->getService(MediaRepositoryInterface::class)->getFolders() as $folder) {
+            $folders[] = [
+                'id' => $folder->getOxid(),
+                'name' => $folder->getFileName(),
+            ];
+        }
+
+        $this->getService(ResponseInterface::class)->responseAsJson(['folders' => $folders]);
+    }
+
+    /**
      * Load more files
      */
     public function moreFiles(): void

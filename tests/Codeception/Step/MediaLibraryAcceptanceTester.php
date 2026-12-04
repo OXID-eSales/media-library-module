@@ -43,6 +43,11 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
     private string $alertModalOkButton = "//div[contains(@class, 'dd-modal-confirm')]//div[contains(@class, 'modal-footer')]//button[contains(@class, 'btn-primary')]";
     private string $mediaItemByName = "//div[contains(@class, 'dd-media-list-items')]//a[contains(@class, 'dd-media-item')][.//div[contains(@class, 'dd-media-item-label')]//span[starts-with(normalize-space(), '%s')]]";
     private string $parentFolderItem = "//div[contains(@class, 'dd-media-list-items')]//a[contains(@class, 'dd-media-parent-item')]";
+    private string $moveButton = "//div[contains(@class, 'dd-media-list-toolbar')]//button[contains(@class, 'dd-media-move-action')]";
+    private string $moveDialog = "//div[contains(@class, 'dd-media-move-dialog') and contains(@style, 'display: block')]";
+    private string $moveDialogFolderOption = "//div[contains(@class, 'dd-media-move-dialog')]//select[@name='targetFolder']/option[starts-with(normalize-space(), '%s')]";
+    private string $moveDialogConfirmButton = "//div[contains(@class, 'dd-media-move-dialog')]//button[contains(@class, 'dd-media-move-confirm')]";
+    private string $breadcrumbRootLink = "//div[contains(@class, 'dd-media-list-breadcrumb')]//button[contains(@class, 'dd-media-breadcrumb-root-action')]";
     // phpcs:enable
 
     public function openMediaLibrary(): self
@@ -140,6 +145,50 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
         $I->click($this->parentFolderItem);
         $I->waitForAjax();
         $I->waitForElementNotVisible($this->parentFolderItem);
+
+        return $this;
+    }
+
+    public function openRootDirectoryFromBreadcrumb(): self
+    {
+        $I = $this;
+        $I->waitForElementClickable($this->breadcrumbRootLink);
+        $I->click($this->breadcrumbRootLink);
+        $I->waitForAjax();
+        $I->waitForElementNotVisible($this->parentFolderItem);
+
+        return $this;
+    }
+
+    public function dontSeeBreadcrumbRootLink(): self
+    {
+        $I = $this;
+        $I->dontSeeElement($this->breadcrumbRootLink);
+
+        return $this;
+    }
+
+    /**
+     * Moves the selected media with the move dialog, the folder is chosen by the beginning of its name.
+     */
+    public function moveSelectedMediaTo(string $folderName): self
+    {
+        $I = $this;
+        $I->waitForElementClickable($this->moveButton);
+        $I->click($this->moveButton);
+        $I->waitForElementVisible($this->moveDialog);
+
+        $I->click(sprintf($this->moveDialogFolderOption, $folderName));
+        $I->click($this->moveDialogConfirmButton);
+        $I->waitForAjax();
+
+        return $this;
+    }
+
+    public function seeMoveButtonDisabled(): self
+    {
+        $I = $this;
+        $I->seeElement($this->moveButton, ['disabled' => true]);
 
         return $this;
     }

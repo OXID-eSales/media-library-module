@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - The main media library template includes the import map, so the media library can use the shared DI container
 - A "..." item for the parent folder is shown first in a subfolder: drop a file on it to move the file out of the subfolder, click it to open the parent folder
 - With multiple selection enabled, dragging a selected file onto a folder moves all selected files; selected folders stay where they are
+- "Move" button in the media list toolbar: a pop-up lists the root folder and all other folders, the selected files are moved to the chosen one (`MoveDialogInterface`)
+  - `MediaController::folders()` action and `MediaRepositoryInterface::getFolders()`, listing the folders of the current shop
+  - `DragDropHandlerInterface::moveFilesToFolder()`
+  - Language constants `DD_MEDIA_MOVE_FILE_BTN`, `DD_MEDIA_MOVE_TITLE`, `DD_MEDIA_MOVE_TO` and `DD_MEDIA_MOVE_NO_TARGET`
+- "Root" in the breadcrumb of a subfolder is a link to the root folder
 
 ### Changed
 - Drop usage of deprecated shop `Request` class from module Request service

@@ -92,6 +92,17 @@ describe('MediaRequest', () => {
         });
     });
 
+    describe('getFolders', () => {
+        it('should request the folders and return them', async () => {
+            const folders = [{id: crypto.randomUUID(), name: crypto.randomUUID()}];
+            prepareFetchMock(prepareJsonResponse({folders}));
+            const sut = getSut();
+
+            expect(await sut.getFolders()).toEqual(folders);
+            expect(fetch).toHaveBeenCalledWith('[cl=ddoemedia_view&fnc=folders]', {credentials: 'same-origin'});
+        });
+    });
+
     describe('renameFile', () => {
         it('should post the new name and return the renamed media', async () => {
             const id = crypto.randomUUID();

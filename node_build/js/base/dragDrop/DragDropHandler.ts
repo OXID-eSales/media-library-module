@@ -31,23 +31,38 @@ export default class DragDropHandler implements DragDropHandlerInterface {
         }
     }
 
-    async moveFile(fileItem: HTMLElement, folderItem: HTMLElement): Promise<void> {
+    /**
+     * One after the other, so the shop can give each file a unique name in the folder.
+     */
+    async moveFilesToFolder(fileItems: HTMLElement[], folderId: string): Promise<boolean> {
+        let moved = false;
+        for (const fileItem of fileItems) {
+            moved = await this.#moveFileToFolder(fileItem, folderId) || moved;
+        }
+
+        return moved;
+    }
+
+    async #moveFileToFolder(fileItem: HTMLElement, folderId: string): Promise<boolean> {
         const fileId = this.store.get(fileItem, 'id');
-        const folderId = this.store.get(folderItem, 'id');
-        if (!fileId || folderId === undefined) {
-            return;
+        if (!fileId) {
+            return false;
         }
 
         try {
             const result = await this.mediaRequest.moveFile(fileId, folderId);
             if (result.success) {
                 fileItem.parentElement?.remove();
-            } else if (result.msg) {
+                return true;
+            }
+            if (result.msg) {
                 this.interaction.alert(this.language.translate(result.msg));
             }
         } catch {
             // MediaRequest logs the error.
         }
+
+        return false;
     }
 
     #makeDraggable(item: HTMLElement): void {
@@ -66,8 +81,9 @@ export default class DragDropHandler implements DragDropHandlerInterface {
         $(folderItem).droppable({
             drop: (_event, ui) => {
                 const fileItem = ui.draggable[0];
-                if (fileItem) {
-                    void this.#moveFiles(this.#getFilesToMove(fileItem), folderItem);
+                const folderId = this.store.get(folderItem, 'id');
+                if (fileItem && folderId !== undefined) {
+                    void this.moveFilesToFolder(this.#getFilesToMove(fileItem), folderId);
                 }
             },
         });
@@ -85,15 +101,6 @@ export default class DragDropHandler implements DragDropHandlerInterface {
 
         return [...list.querySelectorAll<HTMLElement>('.dd-media-item.active')]
             .filter(item => this.store.get(item, 'filetype') !== 'directory');
-    }
-
-    /**
-     * One after the other, so the shop can give each file a unique name in the folder.
-     */
-    async #moveFiles(fileItems: HTMLElement[], folderItem: HTMLElement): Promise<void> {
-        for (const fileItem of fileItems) {
-            await this.moveFile(fileItem, folderItem);
-        }
     }
 
     /**

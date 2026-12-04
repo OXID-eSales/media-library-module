@@ -13,6 +13,7 @@ use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\ForwardCompatibility\Result;
 use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInterface;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface;
+use OxidEsales\MediaLibrary\Media\DataType\Media;
 use OxidEsales\MediaLibrary\Media\DataType\MediaInterface;
 use OxidEsales\MediaLibrary\Media\Exception\MediaNotFoundException;
 use OxidEsales\MediaLibrary\Media\Exception\WrongMediaIdGivenException;
@@ -64,6 +65,31 @@ readonly class MediaRepository implements MediaRepositoryInterface
                 'OXSHOPID' => $this->context->getCurrentShopId(),
                 'DDFOLDERID' => $folderId,
                 'OXLANGUAGEID' => $this->language->getBaseLanguage(),
+            ]);
+
+        /** @var Result $queryResult */
+        $queryResult = $queryBuilder->execute();
+
+        $result = [];
+        while ($data = $queryResult->fetchAssociative()) {
+            $result[] = $this->mediaFactory->fromDatabaseArray($data);
+        }
+
+        return $result;
+    }
+
+    public function getFolders(): array
+    {
+        $queryBuilder = $this->queryBuilderFactory->create();
+        $queryBuilder
+            ->select('*')
+            ->from('ddmedia')
+            ->where('OXSHOPID = :OXSHOPID')
+            ->andWhere('DDFILETYPE = :DDFILETYPE')
+            ->orderBy('DDFILENAME')
+            ->setParameters([
+                'OXSHOPID' => $this->context->getCurrentShopId(),
+                'DDFILETYPE' => Media::FILETYPE_DIRECTORY,
             ]);
 
         /** @var Result $queryResult */

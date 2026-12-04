@@ -13,8 +13,8 @@ export interface DragDropHandlerInterface {
     makeMovable(item: HTMLElement): void;
 
     /**
-     * Moves the file into the folder and removes it from the list on success.
-     * A folder item with an empty id is the root folder.
+     * Moves the files into the folder one after the other and removes the moved ones from the list.
+     * An empty folder id is the root folder. Resolves to whether at least one file was moved.
      */
-    moveFile(fileItem: HTMLElement, folderItem: HTMLElement): Promise<void>;
+    moveFilesToFolder(fileItems: HTMLElement[], folderId: string): Promise<boolean>;
 }

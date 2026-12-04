@@ -130,6 +130,77 @@ final class MediaLibraryCest
             ->dontSeeMediaInList($directory);
     }
 
+    public function testMoveMediaWithMoveDialog(MediaLibraryAcceptanceTester $I): void
+    {
+        $I->wantToTest('Media can be moved between directories and back to the root with the move dialog');
+
+        $firstDirectory = 'dialogfirst';
+        $secondDirectory = 'dialogsecond';
+        $root = Translator::translate('DD_MEDIA_BREADCRUMB_ROOT');
+
+        $I->loginAdmin();
+        $I->openMediaLibrary()
+            ->createDirectory($firstDirectory)
+            ->createDirectory($secondDirectory)
+            ->switchToUploadTab()
+            ->uploadImage($this->testImage)
+            ->switchToMediaListTab();
+
+        $I->selectMediaByName($firstDirectory)
+            ->seeMoveButtonDisabled();
+
+        $I->selectMediaByName($this->searchImage)
+            ->moveSelectedMediaTo($firstDirectory)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->openDirectory($firstDirectory)
+            ->seeMediaInList($this->searchImage)
+            ->selectMediaByName($this->searchImage)
+            ->moveSelectedMediaTo($secondDirectory)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->openParentDirectory()
+            ->openDirectory($secondDirectory)
+            ->seeMediaInList($this->searchImage)
+            ->selectMediaByName($this->searchImage)
+            ->moveSelectedMediaTo($root)
+            ->dontSeeMediaInList($this->searchImage);
+
+        $I->openParentDirectory()
+            ->seeMediaInList($this->searchImage)
+            ->selectMediaByName($this->searchImage)
+            ->deleteSelectedMedia();
+
+        $I->selectMediaByName($firstDirectory)
+            ->tryToDeleteSelectedMedia()
+            ->dontSeeMediaInList($firstDirectory);
+        $I->selectMediaByName($secondDirectory)
+            ->tryToDeleteSelectedMedia()
+            ->dontSeeMediaInList($secondDirectory);
+    }
+
+    public function testBreadcrumbRootOpensRootDirectory(MediaLibraryAcceptanceTester $I): void
+    {
+        $I->wantToTest('Root in the breadcrumb of a directory opens the root directory');
+
+        $directory = 'breadcrumbfolder';
+
+        $I->loginAdmin();
+        $I->openMediaLibrary()
+            ->createDirectory($directory)
+            ->dontSeeBreadcrumbRootLink();
+
+        $I->openDirectory($directory)
+            ->openRootDirectoryFromBreadcrumb()
+            ->dontSeeParentDirectory()
+            ->dontSeeBreadcrumbRootLink()
+            ->seeMediaInList($directory);
+
+        $I->selectMediaByName($directory)
+            ->tryToDeleteSelectedMedia()
+            ->dontSeeMediaInList($directory);
+    }
+
     public function testAltTextFunctionality(MediaLibraryAcceptanceTester $I): void
     {
         $I->wantToTest('Alt text can be set, saved, and persists for a media item');

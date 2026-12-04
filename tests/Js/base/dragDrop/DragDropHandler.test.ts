@@ -96,60 +96,65 @@ describe('DragDropHandler', () => {
             expect(mediaRequestSpy.moveFile).toHaveBeenCalledOnce();
             expect(selectedFolderItem.isConnected).toBe(true);
         });
-    });
-
-    describe('moveFile', () => {
-        it('should move the file into the folder', async () => {
-            const fileId = crypto.randomUUID();
-            const folderId = crypto.randomUUID();
-            const store = new DataStore();
-            const mediaRequestSpy = prepareMediaRequestMock();
-            const sut = getSut({store, mediaRequest: mediaRequestSpy});
-
-            await sut.moveFile(
-                prepareItem(store, {id: fileId, filetype: 'image/jpeg'}),
-                prepareItem(store, {id: folderId, filetype: 'directory'}),
-            );
-
-            expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, folderId);
-        });
 
         it('should move the file to the root folder when dropped on the parent folder item', async () => {
             const fileId = crypto.randomUUID();
             const store = new DataStore();
+            const fileItem = prepareItem(store, {id: fileId, filetype: 'image/jpeg'});
+            const parentFolderItem = prepareItem(store, {id: '', filetype: 'directory'});
             const mediaRequestSpy = prepareMediaRequestMock();
-            const sut = getSut({store, mediaRequest: mediaRequestSpy});
 
-            await sut.moveFile(
-                prepareItem(store, {id: fileId, filetype: 'image/jpeg'}),
-                prepareItem(store, {id: '', filetype: 'directory'}),
-            );
+            getSut({store, mediaRequest: mediaRequestSpy}).makeMovable(parentFolderItem);
+            dropOn(parentFolderItem, fileItem);
 
+            await vi.waitFor(() => expect(fileItem.isConnected).toBe(false));
             expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, '');
         });
 
-        it('should not send a request for a folder item without id', async () => {
+        it('should not send a request when the folder item has no id', async () => {
+            const store = new DataStore();
+            const fileItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'});
+            const folderItem = prepareItem(store, {filetype: 'directory'});
+            const mediaRequestSpy = prepareMediaRequestMock();
+
+            getSut({store, mediaRequest: mediaRequestSpy}).makeMovable(folderItem);
+            dropOn(folderItem, fileItem);
+
+            expect(mediaRequestSpy.moveFile).not.toHaveBeenCalled();
+            expect(fileItem.isConnected).toBe(true);
+        });
+    });
+
+    describe('moveFilesToFolder', () => {
+        it('should move all files into the folder and remove them from the list', async () => {
+            const folderId = crypto.randomUUID();
+            const firstId = crypto.randomUUID();
+            const secondId = crypto.randomUUID();
+            const store = new DataStore();
+            const files = [
+                prepareItem(store, {id: firstId, filetype: 'image/jpeg'}),
+                prepareItem(store, {id: secondId, filetype: 'image/png'}),
+            ];
+            const mediaRequestSpy = prepareMediaRequestMock();
+            const sut = getSut({store, mediaRequest: mediaRequestSpy});
+
+            const moved = await sut.moveFilesToFolder(files, folderId);
+
+            expect(moved).toBe(true);
+            expect(mediaRequestSpy.moveFile).toHaveBeenNthCalledWith(1, firstId, folderId);
+            expect(mediaRequestSpy.moveFile).toHaveBeenNthCalledWith(2, secondId, folderId);
+            expect(files.some(file => file.isConnected)).toBe(false);
+        });
+
+        it('should move the files to the root folder for an empty folder id', async () => {
+            const fileId = crypto.randomUUID();
             const store = new DataStore();
             const mediaRequestSpy = prepareMediaRequestMock();
             const sut = getSut({store, mediaRequest: mediaRequestSpy});
 
-            await sut.moveFile(
-                prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'}),
-                prepareItem(store, {filetype: 'directory'}),
-            );
+            await sut.moveFilesToFolder([prepareItem(store, {id: fileId, filetype: 'image/jpeg'})], '');
 
-            expect(mediaRequestSpy.moveFile).not.toHaveBeenCalled();
-        });
-
-        it('should remove the file from the list when it was moved', async () => {
-            const store = new DataStore();
-            const fileItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'});
-            const sut = getSut({store});
-
-            await sut.moveFile(fileItem, prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}));
-
-            expect(fileItem.isConnected).toBe(false);
-            expect(document.querySelectorAll('.dd-media-col')).toHaveLength(1);
+            expect(mediaRequestSpy.moveFile).toHaveBeenCalledWith(fileId, '');
         });
 
         it('should show the error the shop sent when the file was not moved', async () => {
@@ -163,7 +168,7 @@ describe('DragDropHandler', () => {
                 interaction: interactionSpy,
             });
 
-            await sut.moveFile(fileItem, prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}));
+            await sut.moveFilesToFolder([fileItem], crypto.randomUUID());
 
             expect(interactionSpy.alert).toHaveBeenCalledWith(`[${msg}]`);
             expect(fileItem.isConnected).toBe(true);
@@ -176,22 +181,31 @@ describe('DragDropHandler', () => {
             vi.mocked(mediaRequest.moveFile).mockRejectedValue(new Error(crypto.randomUUID()));
             const sut = getSut({store, mediaRequest});
 
-            await sut.moveFile(fileItem, prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}));
-
+            expect(await sut.moveFilesToFolder([fileItem], crypto.randomUUID())).toBe(false);
             expect(fileItem.isConnected).toBe(true);
         });
 
-        it('should not send a request for an item without id', async () => {
+        it('should not send a request for a file without id', async () => {
             const store = new DataStore();
             const mediaRequestSpy = prepareMediaRequestMock();
             const sut = getSut({store, mediaRequest: mediaRequestSpy});
 
-            await sut.moveFile(
-                prepareItem(store, {filetype: 'image/jpeg'}),
-                prepareItem(store, {id: crypto.randomUUID(), filetype: 'directory'}),
-            );
+            const moved = await sut.moveFilesToFolder([prepareItem(store, {filetype: 'image/jpeg'})], crypto.randomUUID());
 
             expect(mediaRequestSpy.moveFile).not.toHaveBeenCalled();
+            expect(moved).toBe(false);
+        });
+
+        it('should resolve to false when no file was moved', async () => {
+            const store = new DataStore();
+            const fileItem = prepareItem(store, {id: crypto.randomUUID(), filetype: 'image/jpeg'});
+            const sut = getSut({
+                store,
+                mediaRequest: prepareMediaRequestMock({result: {success: false, msg: ''}}),
+            });
+
+            expect(await sut.moveFilesToFolder([fileItem], crypto.randomUUID())).toBe(false);
+            expect(fileItem.isConnected).toBe(true);
         });
     });
 
