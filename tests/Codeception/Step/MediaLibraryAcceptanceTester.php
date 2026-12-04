@@ -44,7 +44,7 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
     private string $mediaItemByName = "//div[contains(@class, 'dd-media-list-items')]//a[contains(@class, 'dd-media-item')][.//div[contains(@class, 'dd-media-item-label')]//span[starts-with(normalize-space(), '%s')]]";
     private string $moveButton = "//div[contains(@class, 'dd-media-list-toolbar')]//button[contains(@class, 'dd-media-move-action')]";
     private string $moveDialog = "//div[contains(@class, 'dd-media-move-dialog') and contains(@style, 'display: block')]";
-    private string $moveDialogFolderSelect = "//div[contains(@class, 'dd-media-move-dialog')]//select[@name='targetFolder']";
+    private string $moveDialogFolder = "//div[contains(@class, 'dd-media-move-dialog')]//ul[contains(@class, 'dd-media-folder-tree')]//label[normalize-space()='%s']";
     private string $moveDialogConfirmButton = "//div[contains(@class, 'dd-media-move-dialog')]//button[contains(@class, 'dd-media-move-confirm')]";
     private string $listLevelUp = "//div[contains(@class, 'dd-media-list-breadcrumb')]//button[contains(@class, 'dd-media-folder-up-action')]";
     // phpcs:enable
@@ -182,7 +182,7 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
     }
 
     /**
-     * Moves the selected media with the move dialog, the folder is chosen by its visible name.
+     * Moves the selected media with the move dialog, the folder is chosen by its visible name in the folder tree.
      */
     public function moveSelectedMediaTo(string $folderName): self
     {
@@ -191,7 +191,8 @@ class MediaLibraryAcceptanceTester extends AcceptanceTester
         $I->click($this->moveButton);
         $I->waitForElementVisible($this->moveDialog);
 
-        $I->selectOption($this->moveDialogFolderSelect, $folderName);
+        $I->click(sprintf($this->moveDialogFolder, $folderName));
+        $I->waitForElementClickable($this->moveDialogConfirmButton);
         $I->click($this->moveDialogConfirmButton);
         $I->waitForAjax();
 
