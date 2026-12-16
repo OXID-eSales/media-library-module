@@ -27,12 +27,12 @@ class SvgScannerTest extends TestCase
     public function scanPassesWhenAllDetectorsReturnFalse(): void
     {
         $detectorAMock = $this->createMock(SvgViolationDetectorInterface::class);
-        $detectorAMock->method('detect')
+        $detectorAMock->expects($this->once())->method('detect')
             ->with($this->isInstanceOf(DOMDocument::class))
             ->willReturn(false);
 
         $detectorBMock = $this->createMock(SvgViolationDetectorInterface::class);
-        $detectorBMock->method('detect')
+        $detectorBMock->expects($this->once())->method('detect')
             ->with($this->isInstanceOf(DOMDocument::class))
             ->willReturn(false);
 
@@ -44,12 +44,12 @@ class SvgScannerTest extends TestCase
     public function scanThrowsWhenAnyDetectorReturnsTrue(): void
     {
         $cleanMock = $this->createMock(SvgViolationDetectorInterface::class);
-        $cleanMock->method('detect')
+        $cleanMock->expects($this->once())->method('detect')
             ->with($this->isInstanceOf(DOMDocument::class))
             ->willReturn(false);
 
         $hitsMock = $this->createMock(SvgViolationDetectorInterface::class);
-        $hitsMock->method('detect')
+        $hitsMock->expects($this->once())->method('detect')
             ->with($this->isInstanceOf(DOMDocument::class))
             ->willReturn(true);
 

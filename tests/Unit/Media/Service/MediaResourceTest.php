@@ -202,7 +202,7 @@ class MediaResourceTest extends TestCase
 
         $examplePath = 'examplePathWithConcreteDirectory';
         $sut = $this->createPartialMock(MediaResource::class, ['getPathToMediaFiles']);
-        $sut->method('getPathToMediaFiles')->with($directoryName)->willReturn($examplePath);
+        $sut->method('getPathToMediaFiles')->willReturnMap([[$directoryName, $examplePath]]);
 
         $expectedPath = $examplePath . '/' . $mediaFileName;
         $this->assertSame($expectedPath, $sut->getPathToMediaFile($directoryName, $mediaFileName));
@@ -220,12 +220,11 @@ class MediaResourceTest extends TestCase
         $uniquePath = "{$mediaRoot}/{$folderName}/{$uniqueBaseName}";
 
         $shopConfigMock = $this->createMock(Config::class);
-        $shopConfigMock->method('getConfigParam')->with('sShopDir')->willReturn($shopDir);
+        $shopConfigMock->method('getConfigParam')->willReturnMap([['sShopDir', $shopDir]]);
 
         $namingServiceMock = $this->createMock(NamingServiceInterface::class);
         $namingServiceMock->method('getUniqueFilename')
-            ->with($expectedJoin)
-            ->willReturn($uniquePath);
+            ->willReturnMap([[$expectedJoin, $uniquePath]]);
 
         $sut = $this->getSut(shopConfig: $shopConfigMock, namingService: $namingServiceMock);
 

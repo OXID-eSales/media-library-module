@@ -40,8 +40,7 @@ class MimeTypeValidatorTest extends TestCase
 
         $registryMock = $this->createMock(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
-            ->with($extension)
-            ->willReturn($formatStub);
+            ->willReturnMap([[$extension, $formatStub]]);
 
         $fileSystemServiceStub = $this->createStub(FileSystemServiceInterface::class);
         $fileSystemServiceStub->method('getMimeType')->willReturn($allowedMimeType);
@@ -62,8 +61,7 @@ class MimeTypeValidatorTest extends TestCase
 
         $registryMock = $this->createMock(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
-            ->with($extension)
-            ->willReturn(null);
+            ->willReturnMap([[$extension, null]]);
 
         $fileSystemServiceSpy = $this->createMock(FileSystemServiceInterface::class);
         $fileSystemServiceSpy->expects($this->never())->method('getMimeType');
@@ -89,8 +87,7 @@ class MimeTypeValidatorTest extends TestCase
 
         $registryMock = $this->createMock(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
-            ->with($extension)
-            ->willReturn($formatStub);
+            ->willReturnMap([[$extension, $formatStub]]);
 
         $fileSystemServiceStub = $this->createStub(FileSystemServiceInterface::class);
         $fileSystemServiceStub->method('getMimeType')->willReturn($sniffedMimeType);

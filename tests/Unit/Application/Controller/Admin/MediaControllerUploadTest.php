@@ -47,22 +47,18 @@ class MediaControllerUploadTest extends TestCase
         );
 
         $imageSizeMock = $this->createMock(ImageSizeInterface::class);
-        $imageSizeMock->method('getInFormat')->with('%dx%d', '')->willReturn($uploadSize = uniqid());
+        $imageSizeMock->method('getInFormat')->willReturnMap([['%dx%d', '', $uploadSize = uniqid()]]);
 
         $mediaServiceSpy->method('upload')
-            ->with($filePath, $folderId, $fileName)
-            ->willReturn(
-                $this->createConfiguredStub(MediaInterface::class, [
+            ->willReturnMap([[$filePath, $folderId, $fileName, $this->createConfiguredStub(MediaInterface::class, [
                     'getOxid' => $uploadOxid = uniqid(),
                     'getFileName' => $uploadFileName = uniqid(),
                     'getImageSize' => $imageSizeMock,
                     'getFolderName' => $uploadFolderName = uniqid(),
-                ])
-            );
+                ])]]);
 
         $thumbnailServiceMock->method('ensureAndGetThumbnailUrl')
-            ->with($uploadFolderName, $uploadFileName)
-            ->willReturn($thumbnailUrl = uniqid());
+            ->willReturnMap([[$uploadFolderName, $uploadFileName, $thumbnailUrl = uniqid()]]);
 
         $responseSpy->expects($this->once())->method('responseAsJson')
             ->with([

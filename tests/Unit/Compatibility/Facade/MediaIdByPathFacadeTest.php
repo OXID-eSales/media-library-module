@@ -29,13 +29,14 @@ class MediaIdByPathFacadeTest extends TestCase
 
         $fileInformationFactoryMock = $this->createMock(MediaFileInformationFactoryInterface::class);
         $fileInformationFactoryMock->method('fromPath')
-            ->with($examplePath)
-            ->willReturn($fileInformationStub = $this->createStub(MediaFileInformationInterface::class));
+            ->willReturnMap([[
+                $examplePath,
+                $fileInformationStub = $this->createStub(MediaFileInformationInterface::class),
+            ]]);
 
         $pathMappingRepositoryMock = $this->createMock(PathMappingRepositoryInterface::class);
         $pathMappingRepositoryMock->method('getMediaIdByInformation')
-            ->with($fileInformationStub)
-            ->willReturn($mediaId = uniqid());
+            ->willReturnMap([[$fileInformationStub, $mediaId = uniqid()]]);
 
         $sut = $this->getSut(
             fileInformationFactory: $fileInformationFactoryMock,

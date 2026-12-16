@@ -86,8 +86,7 @@ class MediaServiceTest extends TestCase
 
         $mediaFilePath = 'exampleMediaFilePath';
         $mediaObjectResource->method('getPathToMedia')
-            ->with($exampleMedia)
-            ->willReturn($mediaFilePath);
+            ->willReturnMap([[$exampleMedia, $mediaFilePath]]);
 
         $thumbnailServiceSpy->expects($this->once())->method('deleteMediaThumbnails')->with($exampleMedia);
 
@@ -157,18 +156,18 @@ class MediaServiceTest extends TestCase
         $mediaStub = $this->createStub(MediaInterface::class);
         $mediaStub->method('getFolderName')->willReturn($mediaFolderName);
         $mediaStub->method('getFileName')->willReturn($mediaFileName);
-        $repositorySpy->method('getMediaById')->with($mediaId)->willReturn($mediaStub);
+        $repositorySpy->method('getMediaById')->willReturnMap([[$mediaId, $mediaStub]]);
 
         $thumbnailServiceSpy->expects($this->once())->method('deleteMediaThumbnails')->with($mediaStub);
 
         $oldPath = 'exampleOldFilePath';
         $mediaFolderPath = 'mediaFolderPath';
-        $mediaObjectResource->method('getPathToMedia')->with($mediaStub)->willReturn($oldPath);
+        $mediaObjectResource->method('getPathToMedia')->willReturnMap([[$mediaStub, $oldPath]]);
         $mediaResource->method('getPathToMediaFiles')->willReturnMap([[$mediaFolderName, $mediaFolderPath]]);
 
         $newMediaNameInput = 'someFileName';
         $newSanitizedMediaName = 'someSanitizedFileName.txt';
-        $namingMock->method('sanitizeFilename')->with($newMediaNameInput)->willReturn($newSanitizedMediaName);
+        $namingMock->method('sanitizeFilename')->willReturnMap([[$newMediaNameInput, $newSanitizedMediaName]]);
 
         $newSanitizedUniquePath = $mediaFolderPath . '/someSanitizedUniqueFileName.txt';
         $mediaResource->method('getPossibleMediaFilePath')
@@ -224,7 +223,7 @@ class MediaServiceTest extends TestCase
         $oldPath = 'exampleOldFilePath';
         $mediaFolderPath = 'mediaFolderPath';
 
-        $mediaObjectResource->method('getPathToMedia')->with($mediaStub)->willReturn($oldPath);
+        $mediaObjectResource->method('getPathToMedia')->willReturnMap([[$mediaStub, $oldPath]]);
         $mediaResource->method('getPathToMediaFiles')->willReturnMap([[$newFolderName, $mediaFolderPath]]);
 
         $newUniquePath = $mediaFolderPath . '/someUniqueFileName.txt';
@@ -279,9 +278,9 @@ class MediaServiceTest extends TestCase
         );
 
         $imageSizeStub = $this->createStub(ImageSizeInterface::class);
-        $fileSystemSpy->method('getImageSize')->with($newUniquePath)->willReturn($imageSizeStub);
-        $fileSystemSpy->method('getFileSize')->with($newUniquePath)->willReturn(12345);
-        $fileSystemSpy->method('getMimeType')->with($newUniquePath)->willReturn('someMimeType');
+        $fileSystemSpy->method('getImageSize')->willReturnMap([[$newUniquePath, $imageSizeStub]]);
+        $fileSystemSpy->method('getFileSize')->willReturnMap([[$newUniquePath, 12345]]);
+        $fileSystemSpy->method('getMimeType')->willReturnMap([[$newUniquePath, 'someMimeType']]);
 
         $repositorySpy->expects($this->once())->method('addMedia')->with(
             $this->callback(function (MediaInterface $media) use (

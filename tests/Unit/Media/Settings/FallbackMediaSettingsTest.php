@@ -24,8 +24,11 @@ class FallbackMediaSettingsTest extends TestCase
     {
         $moduleSettingServiceMock = $this->createMock(ModuleSettingServiceInterface::class);
         $moduleSettingServiceMock->method('getString')
-            ->with(FallbackMediaSettings::SETTING_FALLBACK_MEDIA_ID, Module::MODULE_ID)
-            ->willReturn(new UnicodeString($settingValue = uniqid()));
+            ->willReturnMap([[
+                FallbackMediaSettings::SETTING_FALLBACK_MEDIA_ID,
+                Module::MODULE_ID,
+                new UnicodeString($settingValue = uniqid()),
+            ]]);
 
         $sut = $this->getSut(moduleSettingService: $moduleSettingServiceMock);
 

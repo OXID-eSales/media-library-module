@@ -28,8 +28,7 @@ class FallbackMediaFacadeDecoratorTest extends TestCase
         $exampleMediaId = uniqid('mediaId');
         $contextStub = $this->createStub(MediaLookupContextInterface::class);
         $originalFacadeMock->method('getMedia')
-            ->with($exampleMediaId, $contextStub)
-            ->willReturn($mediaStub = $this->createStub(MediaInterface::class));
+            ->willReturnMap([[$exampleMediaId, $contextStub, $mediaStub = $this->createStub(MediaInterface::class)]]);
 
         $sut = $this->getSut(
             originalMediaFacade: $originalFacadeMock,
@@ -47,8 +46,7 @@ class FallbackMediaFacadeDecoratorTest extends TestCase
         $exampleMediaId = uniqid('mediaId');
         $contextStub = $this->createStub(MediaLookupContextInterface::class);
         $originalFacadeMock->method('getMediaUrl')
-            ->with($exampleMediaId, $contextStub)
-            ->willReturn($originalMediaUrl = uniqid('mediaUrl'));
+            ->willReturnMap([[$exampleMediaId, $contextStub, $originalMediaUrl = uniqid('mediaUrl')]]);
 
         $sut = $this->getSut(
             originalMediaFacade: $originalFacadeMock,

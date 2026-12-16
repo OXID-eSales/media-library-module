@@ -39,7 +39,7 @@ class MediaControllerAddFolderTest extends TestCase
         );
 
         $folderServiceMock = $this->createMock(FolderServiceInterface::class);
-        $folderServiceMock->method('createCustomDir')->with($folderName)->willReturn($newMediaItem);
+        $folderServiceMock->method('createCustomDir')->willReturnMap([[$folderName, $newMediaItem]]);
 
         $responseSpy = $this->createMock(ResponseInterface::class);
         $responseSpy->expects($this->once())->method('responseAsJson')->with([

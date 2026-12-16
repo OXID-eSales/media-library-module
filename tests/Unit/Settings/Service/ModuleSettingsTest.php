@@ -30,8 +30,11 @@ class ModuleSettingsTest extends TestCase
 
         $expectedResult = uniqid();
         $settingService->method('getString')
-            ->with(ModuleSettings::SETTING_ALTERNATIVE_IMAGE_URL, Module::MODULE_ID)
-            ->willReturn(new UnicodeString(" {$expectedResult} "));
+            ->willReturnMap([[
+                ModuleSettings::SETTING_ALTERNATIVE_IMAGE_URL,
+                Module::MODULE_ID,
+                new UnicodeString(" {$expectedResult} "),
+            ]]);
 
         $this->assertEquals($expectedResult, $sut->getAlternativeImageUrl());
     }
@@ -44,8 +47,11 @@ class ModuleSettingsTest extends TestCase
         );
 
         $settingService->method('getString')
-            ->with(ModuleSettings::SETTING_LIMITATIONS_ALLOWED_EXTENSIONS, Module::MODULE_ID)
-            ->willReturn(new UnicodeString(" jpg, gif, tar.gz "));
+            ->willReturnMap([[
+                ModuleSettings::SETTING_LIMITATIONS_ALLOWED_EXTENSIONS,
+                Module::MODULE_ID,
+                new UnicodeString(" jpg, gif, tar.gz "),
+            ]]);
 
         $extensions = $sut->getAllowedExtensions();
 

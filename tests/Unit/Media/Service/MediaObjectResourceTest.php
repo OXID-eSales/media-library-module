@@ -28,8 +28,7 @@ class MediaObjectResourceTest extends TestCase
 
         $mediaResourceMock = $this->createMock(MediaResourceInterface::class);
         $mediaResourceMock->method('getUrlToMediaFile')
-            ->with($folderName, $fileName)
-            ->willReturn($mediaFileUrl = uniqid());
+            ->willReturnMap([[$folderName, $fileName, $mediaFileUrl = uniqid()]]);
 
         $sut = $this->getSut(
             mediaResource: $mediaResourceMock,
@@ -49,8 +48,7 @@ class MediaObjectResourceTest extends TestCase
 
         $mediaResourceMock = $this->createMock(MediaResourceInterface::class);
         $mediaResourceMock->method('getPathToMediaFile')
-            ->with($folderName, $fileName)
-            ->willReturn($mediaFilePath = uniqid());
+            ->willReturnMap([[$folderName, $fileName, $mediaFilePath = uniqid()]]);
 
         $sut = $this->getSut(
             mediaResource: $mediaResourceMock,

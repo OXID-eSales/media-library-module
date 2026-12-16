@@ -47,7 +47,7 @@ class ThumbnailServiceTest extends TestCase
 
         $thumbnailGeneratorStub = $this->createMock(ThumbnailGeneratorInterface::class);
         $thumbnailGeneratorAggregateStub->method('getSupportedGenerator')->willReturn($thumbnailGeneratorStub);
-        $thumbnailGeneratorStub->method('getThumbnailsGlob')->with($mediaFileName)->willReturn($thumbGlob);
+        $thumbnailGeneratorStub->method('getThumbnailsGlob')->willReturnMap([[$mediaFileName, $thumbGlob]]);
 
         $fileSystemServiceSpy->expects($this->once())->method('deleteByGlob')->with($thumbPath, $thumbGlob);
 
@@ -77,27 +77,23 @@ class ThumbnailServiceTest extends TestCase
         $expectedUrl = $thumbnailUrlFolder . '/' . $thumbnailFileName;
 
         $thumbnailResourceMock->method('getUrlToThumbnailFile')
-            ->with($thumbnailFileName, $folderName)
-            ->willReturn($expectedUrl);
-        $thumbnailResourceMock->method('getPathToThumbnailFiles')->with($folderName)->willReturn($thumbnailFolder);
+            ->willReturnMap([[$thumbnailFileName, $folderName, $expectedUrl]]);
+        $thumbnailResourceMock->method('getPathToThumbnailFiles')->willReturnMap([[$folderName, $thumbnailFolder]]);
         $thumbnailResourceMock->method('getPathToThumbnailFile')
-            ->with($thumbnailFileName, $folderName)
-            ->willReturn($thumbnailFolder . '/' . $thumbnailFileName);
+            ->willReturnMap([[$thumbnailFileName, $folderName, $thumbnailFolder . '/' . $thumbnailFileName]]);
         $thumbnailResourceMock->method('getDefaultThumbnailSize')->willReturn($defaultSizeStub);
 
         $originalFolder = 'originalFolder';
         $originalFilePath = $originalFolder . '/' . $fileName;
-        $mediaResourceMock->method('getPathToMediaFile')->with($folderName, $fileName)->willReturn($originalFilePath);
+        $mediaResourceMock->method('getPathToMediaFile')->willReturnMap([[$folderName, $fileName, $originalFilePath]]);
 
         $fileSystemSpy->expects($this->once())->method('ensureDirectory')->with($thumbnailFolder);
 
         $thumbnailGeneratorSpy = $this->createMock(ThumbnailGeneratorInterface::class);
         $thumbnailGeneratorAggregateMock->method('getSupportedGenerator')
-            ->with($originalFilePath)
-            ->willReturn($thumbnailGeneratorSpy);
+            ->willReturnMap([[$originalFilePath, $thumbnailGeneratorSpy]]);
         $thumbnailGeneratorSpy->method('getThumbnailFileName')
-            ->with($fileName, $defaultSizeStub, $defaultCropFlag)
-            ->willReturn($thumbnailFileName);
+            ->willReturnMap([[$fileName, $defaultSizeStub, $defaultCropFlag, $thumbnailFileName]]);
         $thumbnailGeneratorSpy->expects($this->once())->method('generateThumbnail')
             ->with(
                 $originalFilePath,

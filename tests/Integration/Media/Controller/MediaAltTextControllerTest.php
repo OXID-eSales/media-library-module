@@ -39,7 +39,7 @@ final class MediaAltTextControllerTest extends TestCase
         $languageId2 = rand(1, 20);
         $altText1 = uniqid();
         $altText2 = uniqid();
-        $mediaAltRepositoryMock->method('getObjectAltTexts')->with($objectId)->willReturn([
+        $mediaAltRepositoryMock->method('getObjectAltTexts')->willReturnMap([[$objectId, [
             $this->createConfiguredStub(MediaAltTextInterface::class, [
                 'getLanguageId' => $languageId1,
                 'getText' => $altText1,
@@ -48,7 +48,7 @@ final class MediaAltTextControllerTest extends TestCase
                 'getLanguageId' => $languageId2,
                 'getText' => $altText2,
             ]),
-        ]);
+        ]]]);
         $responseSpy->expects($this->once())
             ->method('responseAsJson')
             ->with([
@@ -109,8 +109,7 @@ final class MediaAltTextControllerTest extends TestCase
 
         $successMsg = uniqid();
         $shopAdapterMock->method('translateString')
-            ->with('DD_MEDIA_ALT_TEXT_SAVE_SUCCESS')
-            ->willReturn($successMsg);
+            ->willReturnMap([['DD_MEDIA_ALT_TEXT_SAVE_SUCCESS', $successMsg]]);
         $responseMock->expects($this->once())
             ->method('responseAsJson')
             ->with(['success' => true, 'message' => $successMsg]);

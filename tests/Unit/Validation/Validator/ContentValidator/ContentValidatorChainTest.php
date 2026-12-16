@@ -33,8 +33,7 @@ class ContentValidatorChainTest extends TestCase
 
         $registryMock = $this->createMock(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
-            ->with($extension)
-            ->willReturn(null);
+            ->willReturnMap([[$extension, null]]);
 
         $contentValidatorSpy = $this->createMock(ContentValidatorInterface::class);
         $contentValidatorSpy->expects($this->never())->method('supports');
@@ -58,11 +57,10 @@ class ContentValidatorChainTest extends TestCase
 
         $registryMock = $this->createMock(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
-            ->with($extension)
-            ->willReturn($formatStub);
+            ->willReturnMap([[$extension, $formatStub]]);
 
         $unsupportedMock = $this->createMock(ContentValidatorInterface::class);
-        $unsupportedMock->method('supports')->with($formatStub)->willReturn(false);
+        $unsupportedMock->method('supports')->willReturnMap([[$formatStub, false]]);
         $unsupportedMock->expects($this->never())->method('validate');
 
         $sut = $this->getSut($registryMock, [$unsupportedMock]);
@@ -83,19 +81,18 @@ class ContentValidatorChainTest extends TestCase
 
         $registryMock = $this->createMock(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
-            ->with($extension)
-            ->willReturn($formatStub);
+            ->willReturnMap([[$extension, $formatStub]]);
 
         $supportingMock = $this->createMock(ContentValidatorInterface::class);
-        $supportingMock->method('supports')->with($formatStub)->willReturn(true);
+        $supportingMock->method('supports')->willReturnMap([[$formatStub, true]]);
         $supportingMock->expects($this->once())->method('validate')->with($filePathStub);
 
         $alsoSupportingMock = $this->createMock(ContentValidatorInterface::class);
-        $alsoSupportingMock->method('supports')->with($formatStub)->willReturn(true);
+        $alsoSupportingMock->method('supports')->willReturnMap([[$formatStub, true]]);
         $alsoSupportingMock->expects($this->once())->method('validate')->with($filePathStub);
 
         $skipMock = $this->createMock(ContentValidatorInterface::class);
-        $skipMock->method('supports')->with($formatStub)->willReturn(false);
+        $skipMock->method('supports')->willReturnMap([[$formatStub, false]]);
         $skipMock->expects($this->never())->method('validate');
 
         $sut = $this->getSut($registryMock, [$supportingMock, $skipMock, $alsoSupportingMock]);

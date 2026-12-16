@@ -33,8 +33,7 @@ class LanguageProxyTest extends TestCase
         $shopLanguageMock->method('getTplLanguage')
             ->willReturn($exampleTplLanguage = rand(0, 100));
         $shopLanguageMock->method('getLanguageStrings')
-            ->with($exampleTplLanguage, true)
-            ->willReturn($exampleLanguageStrings);
+            ->willReturnMap([[$exampleTplLanguage, true, $exampleLanguageStrings]]);
 
         $sut = $this->getSut(shopLanguage: $shopLanguageMock);
         $this->assertSame($exampleLanguageStrings, $sut->getAdminLanguageStringsArray());

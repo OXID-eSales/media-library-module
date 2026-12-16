@@ -22,8 +22,10 @@ class MediaDataExtensionTest extends TestCase
     {
         $containerMock = $this->createMock(ContainerInterface::class);
         $containerMock->method('get')
-            ->with(MediaDataLogicInterface::class)
-            ->willReturn($logicStub = $this->createStub(MediaDataLogicInterface::class));
+            ->willReturnMap([[
+                MediaDataLogicInterface::class,
+                $logicStub = $this->createStub(MediaDataLogicInterface::class),
+            ]]);
 
         $sut = $this->getSut(
             container: $containerMock,

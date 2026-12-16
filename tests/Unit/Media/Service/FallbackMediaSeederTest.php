@@ -118,8 +118,7 @@ class FallbackMediaSeederTest extends TestCase
 
         $mediaRepositorySpy = $this->createMock(MediaRepositoryInterface::class);
         $mediaRepositorySpy->method('getMediaById')
-            ->with($mediaId)
-            ->willReturn($this->createStub(MediaInterface::class));
+            ->willReturnMap([[$mediaId, $this->createStub(MediaInterface::class)]]);
         $mediaRepositorySpy->expects($this->never())->method('addMedia');
 
         $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class);

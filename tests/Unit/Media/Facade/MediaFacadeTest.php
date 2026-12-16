@@ -46,8 +46,7 @@ class MediaFacadeTest extends TestCase
 
         $repositoryMock = $this->createMock(PreloadMediaRepositoryInterface::class);
         $repositoryMock->method('getMediaById')
-            ->with($id)
-            ->willReturn($mediaStub = $this->createStub(MediaInterface::class));
+            ->willReturnMap([[$id, $mediaStub = $this->createStub(MediaInterface::class)]]);
 
         $loggerSpy = $this->createMock(LoggerInterface::class);
         $loggerSpy->expects($this->never())
@@ -70,13 +69,11 @@ class MediaFacadeTest extends TestCase
 
         $repositoryMock = $this->createMock(PreloadMediaRepositoryInterface::class);
         $repositoryMock->method('getMediaById')
-            ->with($id)
-            ->willReturn($mediaStub = $this->createStub(MediaInterface::class));
+            ->willReturnMap([[$id, $mediaStub = $this->createStub(MediaInterface::class)]]);
 
         $mediaObjectResourceMock = $this->createMock(MediaObjectResourceInterface::class);
         $mediaObjectResourceMock->method('getUrlToMedia')
-            ->with($mediaStub)
-            ->willReturn($exampleUrl = uniqid('mediaUrl'));
+            ->willReturnMap([[$mediaStub, $exampleUrl = uniqid('mediaUrl')]]);
 
         $loggerSpy = $this->createMock(LoggerInterface::class);
         $loggerSpy->expects($this->never())
@@ -99,7 +96,7 @@ class MediaFacadeTest extends TestCase
         $id = uniqid('mediaId');
 
         $repositoryMock = $this->createMock(PreloadMediaRepositoryInterface::class);
-        $repositoryMock->method('getMediaById')
+        $repositoryMock->expects($this->once())->method('getMediaById')
             ->with($id)
             ->willThrowException($exception = new MediaNotFoundException());
 
@@ -131,7 +128,7 @@ class MediaFacadeTest extends TestCase
         $id = uniqid('mediaId');
 
         $repositoryMock = $this->createMock(PreloadMediaRepositoryInterface::class);
-        $repositoryMock->method('getMediaById')
+        $repositoryMock->expects($this->once())->method('getMediaById')
             ->with($id)
             ->willThrowException($exception = new MediaNotFoundException());
 
@@ -163,7 +160,7 @@ class MediaFacadeTest extends TestCase
         $id = uniqid('mediaId');
 
         $repositoryMock = $this->createMock(PreloadMediaRepositoryInterface::class);
-        $repositoryMock->method('getMediaById')
+        $repositoryMock->expects($this->once())->method('getMediaById')
             ->with($id)
             ->willThrowException(new MediaNotFoundException());
 

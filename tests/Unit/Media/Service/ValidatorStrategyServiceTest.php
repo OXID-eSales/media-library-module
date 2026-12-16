@@ -40,10 +40,9 @@ class ValidatorStrategyServiceTest extends TestCase
         $exampleMediaId = uniqid();
 
         $mediaServiceMock->method('getMediaById')
-            ->with($exampleMediaId)
-            ->willReturn($this->createConfiguredStub(MediaInterface::class, [
+            ->willReturnMap([[$exampleMediaId, $this->createConfiguredStub(MediaInterface::class, [
                 'isDirectory' => true
-            ]));
+            ])]]);
 
 
         $this->assertSame($directoryNameValidatorChain, $sut->getValidatorChainByMediaId($exampleMediaId));
@@ -66,10 +65,9 @@ class ValidatorStrategyServiceTest extends TestCase
         $exampleMediaId = uniqid();
 
         $mediaServiceMock->method('getMediaById')
-            ->with($exampleMediaId)
-            ->willReturn($this->createConfiguredStub(MediaInterface::class, [
+            ->willReturnMap([[$exampleMediaId, $this->createConfiguredStub(MediaInterface::class, [
                 'isDirectory' => false
-            ]));
+            ])]]);
 
 
         $this->assertSame($fileNameValidatorChain, $sut->getValidatorChainByMediaId($exampleMediaId));

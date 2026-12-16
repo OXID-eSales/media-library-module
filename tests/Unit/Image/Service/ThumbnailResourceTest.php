@@ -54,7 +54,7 @@ class ThumbnailResourceTest extends TestCase
         $sut = $this->getSut(
             imageResource: $imageResource = $this->createMock(MediaResourceInterface::class)
         );
-        $imageResource->method('getPathToMediaFiles')->with('')->willReturn($mediaFilesPath);
+        $imageResource->method('getPathToMediaFiles')->willReturnMap([['', $mediaFilesPath]]);
 
         $this->assertSame($mediaFilesPath . '/thumbs', $sut->getPathToThumbnailFiles());
     }
@@ -68,7 +68,7 @@ class ThumbnailResourceTest extends TestCase
         $sut = $this->getSut(
             imageResource: $imageResource = $this->createMock(MediaResourceInterface::class)
         );
-        $imageResource->method('getPathToMediaFiles')->with($folder)->willReturn($mediaFilesPath);
+        $imageResource->method('getPathToMediaFiles')->willReturnMap([[$folder, $mediaFilesPath]]);
 
         $this->assertSame($mediaFilesPath . '/thumbs', $sut->getPathToThumbnailFiles($folder));
     }
@@ -81,7 +81,10 @@ class ThumbnailResourceTest extends TestCase
         $sut = $this->getSut(
             imageResource: $imageResource = $this->createMock(MediaResourceInterface::class)
         );
-        $imageResource->method('getUrlToMediaFiles')->with($this->isEmpty())->willReturn($mediaFilesUrl);
+        $imageResource->expects($this->once())
+            ->method('getUrlToMediaFiles')
+            ->with($this->isEmpty())
+            ->willReturn($mediaFilesUrl);
 
         $this->assertSame($mediaFilesUrl . '/thumbs', $sut->getUrlToThumbnailFiles());
     }
@@ -95,7 +98,7 @@ class ThumbnailResourceTest extends TestCase
         $sut = $this->getSut(
             imageResource: $imageResourceMock = $this->createMock(MediaResourceInterface::class)
         );
-        $imageResourceMock->method('getUrlToMediaFiles')->with($folder)->willReturn($mediaFilesUrlWithFolder);
+        $imageResourceMock->method('getUrlToMediaFiles')->willReturnMap([[$folder, $mediaFilesUrlWithFolder]]);
 
         $this->assertSame($mediaFilesUrlWithFolder . '/thumbs', $sut->getUrlToThumbnailFiles($folder));
     }
@@ -108,7 +111,7 @@ class ThumbnailResourceTest extends TestCase
         $folder = uniqid();
 
         $sut = $this->createPartialMock(ThumbnailResource::class, ['getPathToThumbnailFiles']);
-        $sut->method('getPathToThumbnailFiles')->with($folder)->willReturn($thumbFilesPath);
+        $sut->method('getPathToThumbnailFiles')->willReturnMap([[$folder, $thumbFilesPath]]);
 
         $this->assertSame($thumbFilesPath . '/' . $fileName, $sut->getPathToThumbnailFile($fileName, $folder));
     }
@@ -120,7 +123,7 @@ class ThumbnailResourceTest extends TestCase
         $fileName = uniqid();
 
         $sut = $this->createPartialMock(ThumbnailResource::class, ['getPathToThumbnailFiles']);
-        $sut->method('getPathToThumbnailFiles')->with('')->willReturn($thumbFilesPath);
+        $sut->method('getPathToThumbnailFiles')->willReturnMap([['', $thumbFilesPath]]);
 
         $this->assertSame($thumbFilesPath . '/' . $fileName, $sut->getPathToThumbnailFile($fileName));
     }
@@ -133,7 +136,7 @@ class ThumbnailResourceTest extends TestCase
         $folder = uniqid();
 
         $sut = $this->createPartialMock(ThumbnailResource::class, ['getUrlToThumbnailFiles']);
-        $sut->method('getUrlToThumbnailFiles')->with($folder)->willReturn($mediaFilesUrlWithoutFolder);
+        $sut->method('getUrlToThumbnailFiles')->willReturnMap([[$folder, $mediaFilesUrlWithoutFolder]]);
 
         $this->assertSame(
             $mediaFilesUrlWithoutFolder . '/' . $fileName,
@@ -148,7 +151,7 @@ class ThumbnailResourceTest extends TestCase
         $thumbnailFileName = uniqid();
 
         $sut = $this->createPartialMock(ThumbnailResource::class, ['getUrlToThumbnailFiles']);
-        $sut->method('getUrlToThumbnailFiles')->with('')->willReturn($mediaFilesUrlWithoutFolder);
+        $sut->method('getUrlToThumbnailFiles')->willReturnMap([['', $mediaFilesUrlWithoutFolder]]);
 
         $this->assertSame(
             $mediaFilesUrlWithoutFolder . '/' . $thumbnailFileName,

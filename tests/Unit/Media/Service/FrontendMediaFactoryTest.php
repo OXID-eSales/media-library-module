@@ -40,8 +40,7 @@ class FrontendMediaFactoryTest extends TestCase
         $mediaStub->method('getImageSize')->willReturn(new ImageSize(width: 100, height: 100));
 
         $thumbnailService->method('ensureAndGetThumbnailUrl')
-            ->with($folderName, $fileName)
-            ->willReturn($thumbUrl = 'someThumbUrl');
+            ->willReturnMap([[$folderName, $fileName, $thumbUrl = 'someThumbUrl']]);
 
         $expected = new FrontendMedia(
             id: $id,

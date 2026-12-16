@@ -56,8 +56,7 @@ class BreadcrumbServiceTest extends TestCase
         $folderId = uniqid('folderId');
         $mediaRepositoryMock = $this->createMock(MediaRepositoryInterface::class);
         $mediaRepositoryMock->method('getMediaById')
-            ->with($folderId)
-            ->willReturn($folderMediaStub);
+            ->willReturnMap([[$folderId, $folderMediaStub]]);
 
         $rootTranslation = uniqid('rootTranslation');
         $shopAdapterMock = $this->createStub(ShopAdapterInterface::class);
