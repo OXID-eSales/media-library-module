@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [7.0.0] - unreleased
 
 ### Added
+- Support for PHP 8.6
 - `GET /api/oeml-admin-translations` shop API route, returning the admin translations of the current session template language as JSON (`LanguageController::getTranslations()`)
 - The module JS is moved to TypeScript with tsyringe dependency injection. Converted so far:
   - `DialogInterface`, `InteractionInterface` (`confirm`, `prompt`, `alert`), `LanguageInterface` and `SettingsInterface` - split out of `helper.js` (`ddh`)
@@ -22,6 +23,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - The main media library template includes the import map, so the media library can use the shared DI container
 
 ### Changed
+- Updated to work with OXID eShop 7.7.x
+- Run module migrations with `oe-console oe:database:migrate` instead of the doctrine migration wrapper in the development recipe
 - Drop usage of deprecated shop `Request` class from module Request service
   - `RequestInterface::getStringRequestParameter()` returns the raw value now, not HTML escaped
 - Database migrations are not executed on module activation anymore. Run them manually after installing or updating the module as describe in the installation instructions.
@@ -43,6 +46,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - The `ddh` JS export - it is kept as a wrapper around the new `Dialog`, `Interaction` and `Language` services for the Visual CMS and wysiwyg modules
 
 ### Removed
+- Support for PHP 8.3
 - `MediaController::getBreadcrumb()` - the breadcrumbs are passed to the media dialog template as the `breadcrumbs` template parameter now
 - Unused SVG validation leftovers, superseded by `Validation\Validator\ContentValidator\Svg` - the `Image\Sanitizer` directory and the `Validation\Validator\SvgContentValidator`
 - Registering file formats via the `oxid_esales.media_library.validation.file_format` service tag. The supported formats are defined in `FileFormatRegistry` itself now; to add or change formats, decorate `FileFormatRegistryInterface`
@@ -264,7 +268,7 @@ Module extracted from wysiwyg module, and used by it now
 - Thumbnails are generated on demand and the type of thumbnail file is matching the original image type
 - Alternative image directory setting renamed to fit its functionality: Alternative image URL
 
-[7.0.0]: https://github.com/OXID-eSales/media-library-module/compare/v6.0.0..b-7.7.x
+[7.0.0]: https://github.com/OXID-eSales/media-library-module/compare/v6.0.0...b-7.7.x
 [6.0.0]: https://github.com/OXID-eSales/media-library-module/compare/v5.2.0..v6.0.0
 [5.2.0]: https://github.com/OXID-eSales/media-library-module/compare/v5.1.0..v5.2.0
 [5.1.0]: https://github.com/OXID-eSales/media-library-module/compare/v5.0.0..v5.1.0

@@ -13,6 +13,8 @@ Module provides basic media files management.
 ## Compatibility
 
 ### Versions
+* v7.x is compatible with eShop compilation 7.7.x and higher
+* v6.x is compatible with eShop compilation 7.6.x
 * v5.x is compatible with eShop compilation 7.5.x and higher
 * v4.x is compatible with eShop compilation 7.4.x and higher
 * v3.0.x is compatible with eShop compilation 7.3.x and higher
@@ -34,9 +36,9 @@ Module provides basic media files management.
 Run the following commands in your shop base directory (where the shop's `composer.json` file resides).
 
 1. Install the module via composer, choosing the version that matches your shop (see [Compatibility](#compatibility)),
-   for example the latest release compatible with OXID eShop v7.5.x and higher:
+   for example the latest release compatible with OXID eShop v7.7.x and higher:
 ```bash
-composer require oxid-esales/media-library-module:^5.1.0
+composer require oxid-esales/media-library-module:^7.0.0
 ```
 
    To install a specific development version instead, for example the latest state of the `b-7.7.x` branch, require it explicitly:
@@ -81,7 +83,7 @@ the shipped placeholder back.
 # Development installation on OXID eShop SDK
 
 The installation instructions below are shown for the current [SDK](https://github.com/OXID-eSales/docker-eshop-sdk)
-for shop 7.6. Make sure your system meets the requirements of the SDK.
+for shop 7.7. Make sure your system meets the requirements of the SDK.
 
 0. Ensure all docker containers are down to avoid port conflicts
 
