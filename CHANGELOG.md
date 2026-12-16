@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Changed
 - Updated to work with OXID eShop 7.7.x
 - Run module migrations with `oe-console oe:database:migrate` instead of the doctrine migration wrapper in the development recipe
+- Updated `phpunit/phpunit` from `^11.2` to `^13.4` (dev dependency)
 - Drop usage of deprecated shop `Request` class from module Request service
   - `RequestInterface::getStringRequestParameter()` returns the raw value now, not HTML escaped
 - Database migrations are not executed on module activation anymore. Run them manually after installing or updating the module as describe in the installation instructions.
