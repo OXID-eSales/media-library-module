@@ -236,9 +236,9 @@ class MediaResourceTest extends TestCase
     }
 
     private function getSut(
-        Config $shopConfig = null,
-        NamingServiceInterface $namingService = null,
-        ModuleSettingsInterface $moduleSettings = null,
+        ?Config $shopConfig = null,
+        ?NamingServiceInterface $namingService = null,
+        ?ModuleSettingsInterface $moduleSettings = null,
     ): MediaResourceInterface {
         return new MediaResource(
             shopConfig: $shopConfig ?? $this->createStub(Config::class),

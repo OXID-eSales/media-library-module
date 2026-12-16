@@ -299,8 +299,8 @@ class InterventionDriverTest extends IntegrationTestCase
     }
 
     private function getSut(
-        ImageManager $imageManager = null,
-        LoggerInterface $logger = null,
+        ?ImageManager $imageManager = null,
+        ?LoggerInterface $logger = null,
     ): ThumbnailGeneratorInterface {
         return new InterventionDriver(
             imageManager: $imageManager ?? new ImageManager(new Driver()),

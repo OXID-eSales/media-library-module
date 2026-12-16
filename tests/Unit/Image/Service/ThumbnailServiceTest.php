@@ -110,10 +110,10 @@ class ThumbnailServiceTest extends TestCase
     }
 
     private function getSut(
-        ThumbnailResourceInterface $thumbnailResource = null,
-        FileSystemServiceInterface $fileSystemService = null,
-        ThumbnailGeneratorAggregateInterface $tgAgt = null,
-        MediaResourceInterface $imageResource = null,
+        ?ThumbnailResourceInterface $thumbnailResource = null,
+        ?FileSystemServiceInterface $fileSystemService = null,
+        ?ThumbnailGeneratorAggregateInterface $tgAgt = null,
+        ?MediaResourceInterface $imageResource = null,
     ): ThumbnailServiceInterface {
         return new ThumbnailService(
             thumbnailResource: $thumbnailResource ?? $this->createStub(ThumbnailResourceInterface::class),

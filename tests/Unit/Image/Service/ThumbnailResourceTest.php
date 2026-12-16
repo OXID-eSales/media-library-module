@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 class ThumbnailResourceTest extends TestCase
 {
     private function getSut(
-        MediaResourceInterface $imageResource = null,
+        ?MediaResourceInterface $imageResource = null,
     ) {
         return new ThumbnailResource(
             mediaResource: $imageResource ?: $this->createStub(MediaResourceInterface::class),

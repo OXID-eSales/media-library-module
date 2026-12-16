@@ -90,7 +90,7 @@ class SvgDriverTest extends IntegrationTestCase
     }
 
     private function getSut(
-        FileSystemServiceInterface $fileSystemService = null
+        ?FileSystemServiceInterface $fileSystemService = null
     ): ThumbnailGeneratorInterface {
         return new SvgDriver(
             fileSystemService: $fileSystemService ?? $this->createStub(FileSystemServiceInterface::class)

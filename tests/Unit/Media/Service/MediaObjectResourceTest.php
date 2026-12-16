@@ -61,7 +61,7 @@ class MediaObjectResourceTest extends TestCase
     }
 
     private function getSut(
-        MediaResourceInterface $mediaResource = null,
+        ?MediaResourceInterface $mediaResource = null,
     ): MediaObjectResourceInterface {
         return new MediaObjectResource(
             mediaResource: $mediaResource,

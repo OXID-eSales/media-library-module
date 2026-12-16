@@ -53,7 +53,7 @@ class ModuleSettingsTest extends TestCase
     }
 
     private function getSut(
-        ModuleSettingServiceInterface $moduleSettingService = null
+        ?ModuleSettingServiceInterface $moduleSettingService = null
     ): ModuleSettingsInterface {
         return new ModuleSettings(
             moduleSettingService: $moduleSettingService ?? $this->createStub(ModuleSettingServiceInterface::class),

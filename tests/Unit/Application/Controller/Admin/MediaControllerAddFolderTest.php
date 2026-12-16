@@ -80,10 +80,10 @@ class MediaControllerAddFolderTest extends TestCase
     }
 
     private function getSut(
-        ResponseInterface $response = null,
-        DirectoryNameValidatorChainInterface $directoryNameValidatorChain = null,
-        AddFolderRequestInterface $addFolderRequest = null,
-        FolderServiceInterface $folderService = null,
+        ?ResponseInterface $response = null,
+        ?DirectoryNameValidatorChainInterface $directoryNameValidatorChain = null,
+        ?AddFolderRequestInterface $addFolderRequest = null,
+        ?FolderServiceInterface $folderService = null,
     ): MediaController {
         $sut = $this->createPartialMock(MediaController::class, ['getService']);
         $sut->method('getService')->willReturnMap([

@@ -77,7 +77,7 @@ class LanguageProxyTest extends TestCase
     }
 
     private function getSut(
-        ShopLanguage $shopLanguage = null
+        ?ShopLanguage $shopLanguage = null
     ): LanguageInterface {
         return new LanguageProxy(
             language: $shopLanguage ?? $this->createStub(ShopLanguage::class)

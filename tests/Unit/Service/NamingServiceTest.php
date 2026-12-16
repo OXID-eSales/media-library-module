@@ -137,8 +137,8 @@ class NamingServiceTest extends TestCase
     }
 
     private function getSut(
-        LanguageInterface $language = null,
-        ShopAdapterInterface $shopAdapter = null,
+        ?LanguageInterface $language = null,
+        ?ShopAdapterInterface $shopAdapter = null,
     ): NamingServiceInterface {
         return new NamingService(
             language: $language ?? $this->createStub(LanguageInterface::class),

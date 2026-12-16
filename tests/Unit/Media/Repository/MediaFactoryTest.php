@@ -56,7 +56,7 @@ class MediaFactoryTest extends TestCase
     }
 
     private function getSut(
-        ThumbnailResourceInterface $thumbnailResource = null
+        ?ThumbnailResourceInterface $thumbnailResource = null
     ): MediaFactoryInterface {
         return new MediaFactory();
     }

@@ -97,11 +97,11 @@ class MediaControllerUploadTest extends TestCase
     }
 
     private function getSut(
-        ResponseInterface $response = null,
-        UploadedFileValidatorChainInterface $uploadValidatorChain = null,
-        UIRequestInterface $uiRequest = null,
-        ThumbnailServiceInterface $thumbnailService = null,
-        MediaServiceInterface $mediaService = null,
+        ?ResponseInterface $response = null,
+        ?UploadedFileValidatorChainInterface $uploadValidatorChain = null,
+        ?UIRequestInterface $uiRequest = null,
+        ?ThumbnailServiceInterface $thumbnailService = null,
+        ?MediaServiceInterface $mediaService = null,
     ): MediaController {
         $sut = $this->createPartialMock(MediaController::class, ['getService']);
         $sut->method('getService')->willReturnMap([
