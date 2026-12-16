@@ -132,9 +132,7 @@ class RasterImageContentValidatorTest extends TestCase
         $image = imagecreatetruecolor(4, 4);
         ob_start();
         imagepng($image);
-        $bytes = (string)ob_get_clean();
-        imagedestroy($image);
-        return $bytes;
+        return (string)ob_get_clean();
     }
 
     private function getSut(): ContentValidatorInterface
