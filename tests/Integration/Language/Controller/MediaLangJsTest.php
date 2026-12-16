@@ -46,7 +46,7 @@ class MediaLangJsTest extends \PHPUnit\Framework\TestCase
         $response ??= $this->createStub(ResponseInterface::class);
 
         $sut = $this->createPartialMock(
-            originalClassName: MediaLangJs::class,
+            type: MediaLangJs::class,
             methods: ['getService'],
         );
         $sut->method('getService')->willReturnMap([

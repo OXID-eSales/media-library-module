@@ -36,18 +36,15 @@ class FolderServiceTest extends TestCase
         $fullMediaPath = 'someMediaPath';
         $imageResourceMock = $this->createStub(MediaResourceInterface::class);
         $imageResourceMock->method('getPathToMediaFiles')
-            ->with($sanitizedFolderName)
-            ->willReturn($fullMediaPath);
+            ->willReturnMap([[$sanitizedFolderName, $fullMediaPath]]);
 
         $newFolderName = 'inputName';
         $uniqueMediaPath = 'someUniqueMediaPath';
         $namingServiceMock = $this->createStub(NamingServiceInterface::class);
         $namingServiceMock->method('sanitizeFilename')
-            ->with($newFolderName)
-            ->willReturn($sanitizedFolderName);
+            ->willReturnMap([[$newFolderName, $sanitizedFolderName]]);
         $namingServiceMock->method('getUniqueFilename')
-            ->with($fullMediaPath)
-            ->willReturn($uniqueMediaPath);
+            ->willReturnMap([[$fullMediaPath, $uniqueMediaPath]]);
 
         $fileSystemServiceSpy = $this->createMock(FileSystemServiceInterface::class);
         $fileSystemServiceSpy->expects($this->once())

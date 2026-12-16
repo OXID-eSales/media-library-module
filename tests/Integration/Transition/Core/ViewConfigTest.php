@@ -53,7 +53,7 @@ class ViewConfigTest extends IntegrationTestCase
         $mediaResource ??= $this->createStub(MediaResourceInterface::class);
 
         $sut = $this->createPartialMock(
-            originalClassName: oxNew(\OxidEsales\Eshop\Core\ViewConfig::class)::class,
+            type: oxNew(\OxidEsales\Eshop\Core\ViewConfig::class)::class,
             methods: ['getService'],
         );
         $sut->method('getService')->willReturnMap([

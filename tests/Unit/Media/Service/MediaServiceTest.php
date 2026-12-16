@@ -164,7 +164,7 @@ class MediaServiceTest extends TestCase
         $oldPath = 'exampleOldFilePath';
         $mediaFolderPath = 'mediaFolderPath';
         $mediaObjectResource->method('getPathToMedia')->with($mediaStub)->willReturn($oldPath);
-        $mediaResource->method('getPathToMediaFiles')->with($mediaFolderName)->willReturn($mediaFolderPath);
+        $mediaResource->method('getPathToMediaFiles')->willReturnMap([[$mediaFolderName, $mediaFolderPath]]);
 
         $newMediaNameInput = 'someFileName';
         $newSanitizedMediaName = 'someSanitizedFileName.txt';
@@ -172,8 +172,7 @@ class MediaServiceTest extends TestCase
 
         $newSanitizedUniquePath = $mediaFolderPath . '/someSanitizedUniqueFileName.txt';
         $mediaResource->method('getPossibleMediaFilePath')
-            ->with($mediaFolderName, $newSanitizedMediaName)
-            ->willReturn(new FilePath($newSanitizedUniquePath));
+            ->willReturnMap([[$mediaFolderName, $newSanitizedMediaName, new FilePath($newSanitizedUniquePath)]]);
 
         $renameResultStub = $this->createStub(MediaInterface::class);
         $repositorySpy->expects($this->once())->method('renameMedia')
@@ -226,12 +225,11 @@ class MediaServiceTest extends TestCase
         $mediaFolderPath = 'mediaFolderPath';
 
         $mediaObjectResource->method('getPathToMedia')->with($mediaStub)->willReturn($oldPath);
-        $mediaResource->method('getPathToMediaFiles')->with($newFolderName)->willReturn($mediaFolderPath);
+        $mediaResource->method('getPathToMediaFiles')->willReturnMap([[$newFolderName, $mediaFolderPath]]);
 
         $newUniquePath = $mediaFolderPath . '/someUniqueFileName.txt';
         $mediaResource->method('getPossibleMediaFilePath')
-            ->with($newFolderName, $mediaFileName)
-            ->willReturn(new FilePath($newUniquePath));
+            ->willReturnMap([[$newFolderName, $mediaFileName, new FilePath($newUniquePath)]]);
 
         $repositorySpy->expects($this->once())->method('renameMedia')->with($mediaId, 'someUniqueFileName.txt');
 
@@ -272,8 +270,7 @@ class MediaServiceTest extends TestCase
 
         $newUniquePath = 'mediapath/' . $folderName . '/' . $newMediaName;
         $imageResource->method('getPossibleMediaFilePath')
-            ->with($folderName, $newMediaName)
-            ->willReturn(new FilePath($newUniquePath));
+            ->willReturnMap([[$folderName, $newMediaName, new FilePath($newUniquePath)]]);
 
         $uploadedFilePath = 'someUploadedFilePath';
         $fileSystemSpy->expects($this->once())->method('moveUploadedFile')->with(
@@ -366,7 +363,7 @@ class MediaServiceTest extends TestCase
 
         $someId = uniqid();
         $mediaStub = $this->createStub(MediaInterface::class);
-        $mediaRepositoryStub->method('getMediaById')->with($someId)->willReturn($mediaStub);
+        $mediaRepositoryStub->method('getMediaById')->willReturnMap([[$someId, $mediaStub]]);
 
         $this->assertSame($mediaStub, $sut->getMediaById($someId));
     }

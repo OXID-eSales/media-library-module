@@ -30,7 +30,7 @@ class MediaResourceTest extends TestCase
         $sut = $this->getSut(
             shopConfig: $shopConfigStub = $this->createStub(Config::class)
         );
-        $shopConfigStub->method('getConfigParam')->with('sShopDir')->willReturn('someShopDir');
+        $shopConfigStub->method('getConfigParam')->willReturnMap([['sShopDir', 'someShopDir']]);
 
         $this->assertSame('someShopDir/' . MediaResource::MEDIA_PATH, $sut->getPathToMediaFiles());
     }
@@ -41,7 +41,7 @@ class MediaResourceTest extends TestCase
         $sut = $this->getSut(
             shopConfig: $shopConfigStub = $this->createStub(Config::class)
         );
-        $shopConfigStub->method('getConfigParam')->with('sShopDir')->willReturn('someShopDir');
+        $shopConfigStub->method('getConfigParam')->willReturnMap([['sShopDir', 'someShopDir']]);
 
         $subDirectory = '/some/sub/directory';
         $this->assertSame(

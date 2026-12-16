@@ -43,7 +43,7 @@ class ThumbnailServiceTest extends TestCase
 
         $thumbGlob = 'exampleThumbGlob';
         $thumbPath = 'exampleThumbPath';
-        $thumbnailResourceStub->method('getPathToThumbnailFiles')->with($mediaFolderName)->willReturn($thumbPath);
+        $thumbnailResourceStub->method('getPathToThumbnailFiles')->willReturnMap([[$mediaFolderName, $thumbPath]]);
 
         $thumbnailGeneratorStub = $this->createMock(ThumbnailGeneratorInterface::class);
         $thumbnailGeneratorAggregateStub->method('getSupportedGenerator')->willReturn($thumbnailGeneratorStub);
