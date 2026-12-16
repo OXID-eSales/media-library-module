@@ -24,6 +24,7 @@ use OxidEsales\MediaLibrary\Media\Service\MediaService;
 use OxidEsales\MediaLibrary\Service\FileSystemService;
 use OxidEsales\MediaLibrary\Service\FileSystemServiceInterface;
 use OxidEsales\MediaLibrary\Service\NamingServiceInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -70,7 +71,7 @@ class MediaServiceTest extends TestCase
             mediaRepository: $repositorySpy = $this->createMock(MediaRepositoryInterface::class),
             fileSystemService: $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class),
             thumbnailService: $thumbnailServiceSpy = $this->createMock(ThumbnailServiceInterface::class),
-            mediaObjectResource: $mediaObjectResource = $this->createMock(MediaObjectResourceInterface::class),
+            mediaObjectResource: $mediaObjectResource = $this->createStub(MediaObjectResourceInterface::class),
         );
 
         $mediaId = uniqid();
@@ -124,6 +125,7 @@ class MediaServiceTest extends TestCase
         $sut->delete([$deletableId, $restrictedId]);
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function deleteIgnoresMediaThatIsAlreadyGone(): void
     {
@@ -141,12 +143,12 @@ class MediaServiceTest extends TestCase
     public function rename(): void
     {
         $sut = $this->getSut(
-            namingService: $namingMock = $this->createMock(NamingServiceInterface::class),
+            namingService: $namingMock = $this->createStub(NamingServiceInterface::class),
             mediaRepository: $repositorySpy = $this->createMock(MediaRepositoryInterface::class),
             fileSystemService: $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class),
             mediaResource: $mediaResource = $this->createStub(MediaResourceInterface::class),
             thumbnailService: $thumbnailServiceSpy = $this->createMock(ThumbnailServiceInterface::class),
-            mediaObjectResource: $mediaObjectResource = $this->createMock(MediaObjectResourceInterface::class),
+            mediaObjectResource: $mediaObjectResource = $this->createStub(MediaObjectResourceInterface::class),
         );
 
         $mediaId = uniqid();
@@ -194,7 +196,7 @@ class MediaServiceTest extends TestCase
             fileSystemService: $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class),
             mediaResource: $mediaResource = $this->createStub(MediaResourceInterface::class),
             thumbnailService: $thumbnailServiceSpy = $this->createMock(ThumbnailServiceInterface::class),
-            mediaObjectResource: $mediaObjectResource = $this->createMock(MediaObjectResourceInterface::class),
+            mediaObjectResource: $mediaObjectResource = $this->createStub(MediaObjectResourceInterface::class),
         );
 
         $mediaId = uniqid();
@@ -244,7 +246,7 @@ class MediaServiceTest extends TestCase
     public function uploadNew(): void
     {
         $sut = $this->getSut(
-            namingService: $namingMock = $this->createMock(NamingServiceInterface::class),
+            namingService: $namingMock = $this->createStub(NamingServiceInterface::class),
             mediaRepository: $repositorySpy = $this->createMock(MediaRepositoryInterface::class),
             fileSystemService: $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class),
             mediaResource: $imageResource = $this->createStub(MediaResourceInterface::class),
@@ -307,7 +309,7 @@ class MediaServiceTest extends TestCase
     {
         $sut = $this->getSut(
             namingService: $namingMock = $this->createMock(NamingServiceInterface::class),
-            mediaRepository: $repositoryStub = $this->createMock(MediaRepositoryInterface::class),
+            mediaRepository: $repositoryStub = $this->createStub(MediaRepositoryInterface::class),
             fileSystemService: $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class),
             mediaResource: $mediaResourceMock = $this->createMock(MediaResourceInterface::class),
         );
@@ -353,6 +355,7 @@ class MediaServiceTest extends TestCase
         $sut->upload($uploadedFilePath, $folderId, $maliciousFileName);
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function getMediaById(): void
     {

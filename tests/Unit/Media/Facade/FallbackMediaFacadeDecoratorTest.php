@@ -23,7 +23,7 @@ class FallbackMediaFacadeDecoratorTest extends TestCase
     #[Test]
     public function getMediaReturnsOriginalResultIfItsFine(): void
     {
-        $originalFacadeMock = $this->createMock(MediaFacadeInterface::class);
+        $originalFacadeMock = $this->createStub(MediaFacadeInterface::class);
 
         $exampleMediaId = uniqid('mediaId');
         $contextStub = $this->createStub(MediaLookupContextInterface::class);
@@ -41,7 +41,7 @@ class FallbackMediaFacadeDecoratorTest extends TestCase
     #[Test]
     public function getMediaUrlReturnsOriginalResultIfItsFine()
     {
-        $originalFacadeMock = $this->createMock(MediaFacadeInterface::class);
+        $originalFacadeMock = $this->createStub(MediaFacadeInterface::class);
 
         $exampleMediaId = uniqid('mediaId');
         $contextStub = $this->createStub(MediaLookupContextInterface::class);
@@ -66,7 +66,7 @@ class FallbackMediaFacadeDecoratorTest extends TestCase
 
         $originalContextStub = $this->createStub(MediaLookupContextInterface::class);
         $fallbackMediaStub = $this->createStub(MediaInterface::class);
-        $originalFacadeMock = $this->createMock(MediaFacadeInterface::class);
+        $originalFacadeMock = $this->createStub(MediaFacadeInterface::class);
         $originalFacadeMock->method('getMedia')
             ->willReturnCallback(function (
                 string $mediaId,
@@ -108,7 +108,7 @@ class FallbackMediaFacadeDecoratorTest extends TestCase
 
         $originalContextStub = $this->createStub(MediaLookupContextInterface::class);
         $fallbackMediaUrl = uniqid('fallbackMediaUrl');
-        $originalFacadeMock = $this->createMock(MediaFacadeInterface::class);
+        $originalFacadeMock = $this->createStub(MediaFacadeInterface::class);
         $originalFacadeMock->method('getMediaUrl')
             ->willReturnCallback(function (
                 string $mediaId,

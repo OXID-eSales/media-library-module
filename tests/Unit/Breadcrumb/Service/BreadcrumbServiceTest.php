@@ -54,7 +54,7 @@ class BreadcrumbServiceTest extends TestCase
         ]);
 
         $folderId = uniqid('folderId');
-        $mediaRepositoryMock = $this->createMock(MediaRepositoryInterface::class);
+        $mediaRepositoryMock = $this->createStub(MediaRepositoryInterface::class);
         $mediaRepositoryMock->method('getMediaById')
             ->willReturnMap([[$folderId, $folderMediaStub]]);
 

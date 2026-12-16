@@ -27,14 +27,14 @@ class MediaIdByPathFacadeTest extends TestCase
     {
         $examplePath = uniqid();
 
-        $fileInformationFactoryMock = $this->createMock(MediaFileInformationFactoryInterface::class);
+        $fileInformationFactoryMock = $this->createStub(MediaFileInformationFactoryInterface::class);
         $fileInformationFactoryMock->method('fromPath')
             ->willReturnMap([[
                 $examplePath,
                 $fileInformationStub = $this->createStub(MediaFileInformationInterface::class),
             ]]);
 
-        $pathMappingRepositoryMock = $this->createMock(PathMappingRepositoryInterface::class);
+        $pathMappingRepositoryMock = $this->createStub(PathMappingRepositoryInterface::class);
         $pathMappingRepositoryMock->method('getMediaIdByInformation')
             ->willReturnMap([[$fileInformationStub, $mediaId = uniqid()]]);
 
@@ -49,7 +49,7 @@ class MediaIdByPathFacadeTest extends TestCase
     #[Test]
     public function getMediaIdByPathExplodesWithExpectedExceptionIfPathFormatIsUnexpected(): void
     {
-        $fileInformationFactoryMock = $this->createMock(MediaFileInformationFactoryInterface::class);
+        $fileInformationFactoryMock = $this->createStub(MediaFileInformationFactoryInterface::class);
         $fileInformationFactoryMock->method('fromPath')
             ->willThrowException(new UnknownPathFormatException());
 
@@ -64,7 +64,7 @@ class MediaIdByPathFacadeTest extends TestCase
     #[Test]
     public function getMediaIdByPathExplodesWithExpectedExceptionIfMediaNotFoundByRepository(): void
     {
-        $pathMappingRepositoryMock = $this->createMock(PathMappingRepositoryInterface::class);
+        $pathMappingRepositoryMock = $this->createStub(PathMappingRepositoryInterface::class);
         $pathMappingRepositoryMock->method('getMediaIdByInformation')
             ->willThrowException(new MediaNotFoundByFileInformationException());
 

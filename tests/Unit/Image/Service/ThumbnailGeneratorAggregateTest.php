@@ -35,13 +35,13 @@ class ThumbnailGeneratorAggregateTest extends TestCase
     {
         $filePath = uniqid();
 
-        $wrongGeneratorStub = $this->createMock(ThumbnailGeneratorInterface::class);
+        $wrongGeneratorStub = $this->createStub(ThumbnailGeneratorInterface::class);
         $wrongGeneratorStub->method('isOriginSupported')->willReturnMap([[$filePath, false]]);
 
-        $expectedGeneratorStub = $this->createMock(ThumbnailGeneratorInterface::class);
+        $expectedGeneratorStub = $this->createStub(ThumbnailGeneratorInterface::class);
         $expectedGeneratorStub->method('isOriginSupported')->willReturnMap([[$filePath, true]]);
 
-        $supportedButLowerPriorityGeneratorStub = $this->createMock(ThumbnailGeneratorInterface::class);
+        $supportedButLowerPriorityGeneratorStub = $this->createStub(ThumbnailGeneratorInterface::class);
         $supportedButLowerPriorityGeneratorStub->method('isOriginSupported')->willReturnMap([[$filePath, true]]);
 
         $sut = $this->getSut(

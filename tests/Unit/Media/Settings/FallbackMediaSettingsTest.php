@@ -22,7 +22,7 @@ class FallbackMediaSettingsTest extends TestCase
     #[Test]
     public function getFallbackMediaId(): void
     {
-        $moduleSettingServiceMock = $this->createMock(ModuleSettingServiceInterface::class);
+        $moduleSettingServiceMock = $this->createStub(ModuleSettingServiceInterface::class);
         $moduleSettingServiceMock->method('getString')
             ->willReturnMap([[
                 FallbackMediaSettings::SETTING_FALLBACK_MEDIA_ID,

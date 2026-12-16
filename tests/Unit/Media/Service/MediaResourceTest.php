@@ -14,6 +14,7 @@ use OxidEsales\MediaLibrary\Media\Service\MediaResource;
 use OxidEsales\MediaLibrary\Media\Service\MediaResourceInterface;
 use OxidEsales\MediaLibrary\Service\NamingServiceInterface;
 use OxidEsales\MediaLibrary\Settings\Service\ModuleSettingsInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -194,6 +195,7 @@ class MediaResourceTest extends TestCase
         $this->assertSame($alternativeUrl . '/someFolder', $sut->getUrlToMediaFiles('someFolder'));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function getPathToMediaFile(): void
     {
@@ -219,10 +221,10 @@ class MediaResourceTest extends TestCase
         $uniqueBaseName = uniqid() . '.svg';
         $uniquePath = "{$mediaRoot}/{$folderName}/{$uniqueBaseName}";
 
-        $shopConfigMock = $this->createMock(Config::class);
+        $shopConfigMock = $this->createStub(Config::class);
         $shopConfigMock->method('getConfigParam')->willReturnMap([['sShopDir', $shopDir]]);
 
-        $namingServiceMock = $this->createMock(NamingServiceInterface::class);
+        $namingServiceMock = $this->createStub(NamingServiceInterface::class);
         $namingServiceMock->method('getUniqueFilename')
             ->willReturnMap([[$expectedJoin, $uniquePath]]);
 

@@ -11,6 +11,7 @@ namespace OxidEsales\MediaLibrary\Tests\Unit\Image\Service;
 
 use OxidEsales\MediaLibrary\Image\Service\ThumbnailResource;
 use OxidEsales\MediaLibrary\Media\Service\MediaResourceInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -52,7 +53,7 @@ class ThumbnailResourceTest extends TestCase
         $mediaFilesPath = 'somePathToMediaFiles';
 
         $sut = $this->getSut(
-            imageResource: $imageResource = $this->createMock(MediaResourceInterface::class)
+            imageResource: $imageResource = $this->createStub(MediaResourceInterface::class)
         );
         $imageResource->method('getPathToMediaFiles')->willReturnMap([['', $mediaFilesPath]]);
 
@@ -66,7 +67,7 @@ class ThumbnailResourceTest extends TestCase
         $folder = uniqid();
 
         $sut = $this->getSut(
-            imageResource: $imageResource = $this->createMock(MediaResourceInterface::class)
+            imageResource: $imageResource = $this->createStub(MediaResourceInterface::class)
         );
         $imageResource->method('getPathToMediaFiles')->willReturnMap([[$folder, $mediaFilesPath]]);
 
@@ -96,13 +97,14 @@ class ThumbnailResourceTest extends TestCase
         $folder = uniqid();
 
         $sut = $this->getSut(
-            imageResource: $imageResourceMock = $this->createMock(MediaResourceInterface::class)
+            imageResource: $imageResourceMock = $this->createStub(MediaResourceInterface::class)
         );
         $imageResourceMock->method('getUrlToMediaFiles')->willReturnMap([[$folder, $mediaFilesUrlWithFolder]]);
 
         $this->assertSame($mediaFilesUrlWithFolder . '/thumbs', $sut->getUrlToThumbnailFiles($folder));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function getPathToThumbnailFile(): void
     {
@@ -116,6 +118,7 @@ class ThumbnailResourceTest extends TestCase
         $this->assertSame($thumbFilesPath . '/' . $fileName, $sut->getPathToThumbnailFile($fileName, $folder));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function getPathToThumbnailFileWithoutFolder(): void
     {
@@ -128,6 +131,7 @@ class ThumbnailResourceTest extends TestCase
         $this->assertSame($thumbFilesPath . '/' . $fileName, $sut->getPathToThumbnailFile($fileName));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function getUrlToThumbnailFile(): void
     {
@@ -144,6 +148,7 @@ class ThumbnailResourceTest extends TestCase
         );
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function getUrlToThumbnailFileWithoutFolder(): void
     {

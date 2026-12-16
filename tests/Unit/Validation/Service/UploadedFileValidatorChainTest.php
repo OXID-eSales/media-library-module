@@ -50,7 +50,7 @@ class UploadedFileValidatorChainTest extends TestCase
     {
         $fileStub = $this->createStub(UploadedFileInterface::class);
 
-        $validatorStub = $this->createMock(FilePathValidatorInterface::class);
+        $validatorStub = $this->createStub(FilePathValidatorInterface::class);
         $validatorStub->method('validateFile')->willThrowException(new ValidationFailedException());
 
         $this->expectException(ValidationFailedException::class);

@@ -24,7 +24,7 @@ class UIRequestTest extends TestCase
     {
         $requestExampleValue = (bool)rand(0, 1);
 
-        $requestMock = $this->createMock(RequestInterface::class);
+        $requestMock = $this->createStub(RequestInterface::class);
         $requestMock->method('getBoolRequestParameter')->willReturnMap([
             [UIRequest::REQUEST_PARAM_POPUP, $requestExampleValue]
         ]);
@@ -40,7 +40,7 @@ class UIRequestTest extends TestCase
     {
         $requestExampleValue = [uniqid(), uniqid()];
 
-        $requestMock = $this->createMock(RequestInterface::class);
+        $requestMock = $this->createStub(RequestInterface::class);
         $requestMock->method('getArrayRequestParameter')->willReturnMap([
             [UIRequest::REQUEST_PARAM_MEDIA_IDS, $requestExampleValue]
         ]);
@@ -56,7 +56,7 @@ class UIRequestTest extends TestCase
     {
         $requestExampleValue = uniqid();
 
-        $requestMock = $this->createMock(RequestInterface::class);
+        $requestMock = $this->createStub(RequestInterface::class);
         $requestMock->method('getStringRequestParameter')->willReturnMap([
             [UIRequest::REQUEST_PARAM_FOLDER_ID, '', $requestExampleValue]
         ]);
@@ -72,7 +72,7 @@ class UIRequestTest extends TestCase
     {
         $requestExampleValue = uniqid();
 
-        $requestMock = $this->createMock(RequestInterface::class);
+        $requestMock = $this->createStub(RequestInterface::class);
         $requestMock->method('getStringRequestParameter')->willReturnMap([
             [UIRequest::REQUEST_PARAM_TAB, '', $requestExampleValue]
         ]);
@@ -88,7 +88,7 @@ class UIRequestTest extends TestCase
     {
         $requestExampleValue = rand(0, 1000);
 
-        $requestMock = $this->createMock(RequestInterface::class);
+        $requestMock = $this->createStub(RequestInterface::class);
         $requestMock->method('getIntRequestParameter')->willReturnMap([
             [UIRequest::REQUEST_PARAM_MEDIA_LIST_START_INDEX, $requestExampleValue]
         ]);

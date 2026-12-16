@@ -19,6 +19,7 @@ use OxidEsales\MediaLibrary\Transput\RequestData\UIRequestInterface;
 use OxidEsales\MediaLibrary\Transput\ResponseInterface;
 use OxidEsales\MediaLibrary\Validation\Exception\ValidationFailedException;
 use OxidEsales\MediaLibrary\Validation\Service\UploadedFileValidatorChainInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -26,14 +27,15 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MediaController::class)]
 class MediaControllerUploadTest extends TestCase
 {
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function uploadServiceTriggeredAndResponseBuiltCorrectly(): void
     {
         $sut = $this->getSut(
             response: $responseSpy = $this->createMock(ResponseInterface::class),
-            uiRequest: $requestStub = $this->createMock(UIRequestInterface::class),
-            thumbnailService: $thumbnailServiceMock = $this->createMock(ThumbnailServiceInterface::class),
-            mediaService: $mediaServiceSpy = $this->createMock(MediaServiceInterface::class)
+            uiRequest: $requestStub = $this->createStub(UIRequestInterface::class),
+            thumbnailService: $thumbnailServiceMock = $this->createStub(ThumbnailServiceInterface::class),
+            mediaService: $mediaServiceSpy = $this->createStub(MediaServiceInterface::class)
         );
 
         $requestStub->method('getFolderId')->willReturn($folderId = uniqid());
@@ -46,7 +48,7 @@ class MediaControllerUploadTest extends TestCase
             ])
         );
 
-        $imageSizeMock = $this->createMock(ImageSizeInterface::class);
+        $imageSizeMock = $this->createStub(ImageSizeInterface::class);
         $imageSizeMock->method('getInFormat')->willReturnMap([['%dx%d', '', $uploadSize = uniqid()]]);
 
         $mediaServiceSpy->method('upload')
@@ -74,12 +76,13 @@ class MediaControllerUploadTest extends TestCase
         $sut->upload();
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function validationExceptionTriggersErrorResponseDuringUpload(): void
     {
         $sut = $this->getSut(
             response: $responseSpy = $this->createMock(ResponseInterface::class),
-            uploadValidatorChain: $validationMock = $this->createMock(UploadedFileValidatorChainInterface::class),
+            uploadValidatorChain: $validationMock = $this->createStub(UploadedFileValidatorChainInterface::class),
         );
 
         $exception = new ValidationFailedException($exceptionMessage = uniqid());

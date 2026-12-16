@@ -24,7 +24,7 @@ class AddFolderRequestTest extends TestCase
     {
         $requestExampleValue = uniqid();
 
-        $requestMock = $this->createMock(RequestInterface::class);
+        $requestMock = $this->createStub(RequestInterface::class);
         $requestMock->method('getStringRequestParameter')->willReturnMap([
             [AddFolderRequest::REQUEST_PARAM_NAME, '', $requestExampleValue]
         ]);

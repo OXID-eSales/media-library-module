@@ -29,7 +29,7 @@ class RequestTest extends TestCase
     ): void {
         $paramName = uniqid();
 
-        $requestMock = $this->createMock(ShopRequestInterface::class);
+        $requestMock = $this->createStub(ShopRequestInterface::class);
         $requestMock->method('get')->willReturnMap([
             [$paramName, $defaultValue, $requestValue]
         ]);
@@ -64,7 +64,7 @@ class RequestTest extends TestCase
     {
         $paramName = uniqid();
 
-        $requestMock = $this->createMock(ShopRequestInterface::class);
+        $requestMock = $this->createStub(ShopRequestInterface::class);
         $requestMock->method('get')->willReturnMap([
             [$paramName, null, $requestValue]
         ]);
@@ -93,7 +93,7 @@ class RequestTest extends TestCase
     {
         $paramName = uniqid();
 
-        $requestMock = $this->createMock(ShopRequestInterface::class);
+        $requestMock = $this->createStub(ShopRequestInterface::class);
         $requestMock->method('get')->willReturnMap([
             [$paramName, null, $requestValue]
         ]);
@@ -122,7 +122,7 @@ class RequestTest extends TestCase
     {
         $paramName = uniqid();
 
-        $requestMock = $this->createMock(ShopRequestInterface::class);
+        $requestMock = $this->createStub(ShopRequestInterface::class);
         $requestMock->method('get')->willReturnMap([
             [$paramName, null, $requestValue]
         ]);

@@ -29,7 +29,7 @@ class LanguageProxyTest extends TestCase
         ];
 
         /** @var LanguageExtension&ShopLanguage $shopLanguageMock */
-        $shopLanguageMock = $this->createMock(LanguageExtension::class);
+        $shopLanguageMock = $this->createStub(LanguageExtension::class);
         $shopLanguageMock->method('getTplLanguage')
             ->willReturn($exampleTplLanguage = rand(0, 100));
         $shopLanguageMock->method('getLanguageStrings')

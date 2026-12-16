@@ -14,6 +14,7 @@ use OxidEsales\MediaLibrary\Media\Exception\MediaDeletionErrorException;
 use OxidEsales\MediaLibrary\Media\Service\MediaServiceInterface;
 use OxidEsales\MediaLibrary\Transput\RequestData\UIRequestInterface;
 use OxidEsales\MediaLibrary\Transput\ResponseInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MediaController::class)]
 class MediaControllerRemoveTest extends TestCase
 {
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function removeDeletesTheRequestedMediaAndReportsSuccess(): void
     {
@@ -37,12 +39,13 @@ class MediaControllerRemoveTest extends TestCase
         $this->getSut(mediaIds: $mediaIds, mediaService: $mediaServiceSpy, response: $responseSpy)->remove();
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function removeReportsTheMessageIdentOfARefusedDeletion(): void
     {
         $messageIdent = uniqid();
 
-        $mediaService = $this->createMock(MediaServiceInterface::class);
+        $mediaService = $this->createStub(MediaServiceInterface::class);
         $mediaService->method('delete')
             ->willThrowException(new MediaDeletionErrorException($messageIdent));
 
@@ -54,6 +57,7 @@ class MediaControllerRemoveTest extends TestCase
         $this->getSut(mediaIds: [uniqid()], mediaService: $mediaService, response: $responseSpy)->remove();
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function removeReportsTheGenericErrorWhenNoMediaWasRequested(): void
     {

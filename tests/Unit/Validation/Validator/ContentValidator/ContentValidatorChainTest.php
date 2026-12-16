@@ -31,7 +31,7 @@ class ContentValidatorChainTest extends TestCase
             'getExtension' => $extension,
         ]);
 
-        $registryMock = $this->createMock(FileFormatRegistryInterface::class);
+        $registryMock = $this->createStub(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
             ->willReturnMap([[$extension, null]]);
 
@@ -55,7 +55,7 @@ class ContentValidatorChainTest extends TestCase
             'getExtension' => $extension,
         ]);
 
-        $registryMock = $this->createMock(FileFormatRegistryInterface::class);
+        $registryMock = $this->createStub(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
             ->willReturnMap([[$extension, $formatStub]]);
 
@@ -79,7 +79,7 @@ class ContentValidatorChainTest extends TestCase
             'getExtension' => $extension,
         ]);
 
-        $registryMock = $this->createMock(FileFormatRegistryInterface::class);
+        $registryMock = $this->createStub(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
             ->willReturnMap([[$extension, $formatStub]]);
 

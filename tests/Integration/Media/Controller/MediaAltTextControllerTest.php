@@ -27,8 +27,8 @@ final class MediaAltTextControllerTest extends TestCase
     #[Test]
     public function getAltTexts(): void
     {
-        $mediaAltRepositoryMock = $this->createMock(MediaAltRepositoryInterface::class);
-        $requestMock = $this->createMock(RequestInterface::class);
+        $mediaAltRepositoryMock = $this->createStub(MediaAltRepositoryInterface::class);
+        $requestMock = $this->createStub(RequestInterface::class);
         $responseSpy = $this->createMock(ResponseInterface::class);
 
         $objectId = uniqid();
@@ -68,10 +68,10 @@ final class MediaAltTextControllerTest extends TestCase
     public function saveAltText(): void
     {
         $mediaAltRepositoryMock = $this->createMock(MediaAltRepositoryInterface::class);
-        $mediaAltTextFactoryStub = $this->createMock(MediaAltTextFactoryInterface::class);
-        $requestStub = $this->createMock(RequestInterface::class);
+        $mediaAltTextFactoryStub = $this->createStub(MediaAltTextFactoryInterface::class);
+        $requestStub = $this->createStub(RequestInterface::class);
         $responseMock = $this->createMock(ResponseInterface::class);
-        $shopAdapterMock = $this->createMock(ShopAdapterInterface::class);
+        $shopAdapterMock = $this->createStub(ShopAdapterInterface::class);
         $objectId = uniqid();
         $altText1 = uniqid();
         $altText2 = uniqid();

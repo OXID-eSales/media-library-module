@@ -38,7 +38,7 @@ class MimeTypeValidatorTest extends TestCase
             'getMimeTypes' => [$allowedMimeType],
         ]);
 
-        $registryMock = $this->createMock(FileFormatRegistryInterface::class);
+        $registryMock = $this->createStub(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
             ->willReturnMap([[$extension, $formatStub]]);
 
@@ -59,7 +59,7 @@ class MimeTypeValidatorTest extends TestCase
             'getPath' => uniqid(),
         ]);
 
-        $registryMock = $this->createMock(FileFormatRegistryInterface::class);
+        $registryMock = $this->createStub(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
             ->willReturnMap([[$extension, null]]);
 
@@ -85,7 +85,7 @@ class MimeTypeValidatorTest extends TestCase
             'getMimeTypes' => [uniqid() . '/' . uniqid()],
         ]);
 
-        $registryMock = $this->createMock(FileFormatRegistryInterface::class);
+        $registryMock = $this->createStub(FileFormatRegistryInterface::class);
         $registryMock->method('findByExtension')
             ->willReturnMap([[$extension, $formatStub]]);
 

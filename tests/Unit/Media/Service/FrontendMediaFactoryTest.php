@@ -26,7 +26,7 @@ class FrontendMediaFactoryTest extends TestCase
     #[Test]
     public function createFromMedia(): void
     {
-        $thumbnailService = $this->createMock(ThumbnailServiceInterface::class);
+        $thumbnailService = $this->createStub(ThumbnailServiceInterface::class);
         $sut = $this->getSut(
             thumbnailService: $thumbnailService,
         );

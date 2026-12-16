@@ -48,7 +48,7 @@ class FileNameValidatorChainTest extends TestCase
     {
         $fileName = uniqid();
 
-        $validatorMock = $this->createMock(FilePathValidatorInterface::class);
+        $validatorMock = $this->createStub(FilePathValidatorInterface::class);
         $validatorMock->method('validateFile')->willThrowException(new ValidationFailedException());
 
         $this->expectException(ValidationFailedException::class);

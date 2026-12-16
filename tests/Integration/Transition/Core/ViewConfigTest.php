@@ -13,16 +13,18 @@ use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\MediaLibrary\Media\Service\MediaResourceInterface;
 use OxidEsales\MediaLibrary\Tests\Integration\IntegrationTestCase;
 use OxidEsales\MediaLibrary\Transition\Core\ViewConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 
 #[CoversClass(ViewConfig::class)]
 class ViewConfigTest extends IntegrationTestCase
 {
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function getMediaUrl(): void
     {
-        $imageResourceMock = $this->createMock(MediaResourceInterface::class);
+        $imageResourceMock = $this->createStub(MediaResourceInterface::class);
         $imageResourceMock->method('getUrlToMediaFiles')->willReturn('someFilePath');
 
         $sut = $this->getSut(
@@ -32,6 +34,7 @@ class ViewConfigTest extends IntegrationTestCase
         $this->assertSame('someFilePath', $sut->getMediaUrl());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function formJsFileUrl(): void
     {

@@ -32,7 +32,7 @@ class ThumbnailServiceTest extends TestCase
         $sut = $this->getSut(
             thumbnailResource: $thumbnailResourceStub = $this->createStub(ThumbnailResourceInterface::class),
             fileSystemService: $fileSystemServiceSpy = $this->createMock(FileSystemServiceInterface::class),
-            tgAgt: $thumbnailGeneratorAggregateStub = $this->createMock(ThumbnailGeneratorAggregateInterface::class),
+            tgAgt: $thumbnailGeneratorAggregateStub = $this->createStub(ThumbnailGeneratorAggregateInterface::class),
         );
 
         $mediaFileName = uniqid();
@@ -45,7 +45,7 @@ class ThumbnailServiceTest extends TestCase
         $thumbPath = 'exampleThumbPath';
         $thumbnailResourceStub->method('getPathToThumbnailFiles')->willReturnMap([[$mediaFolderName, $thumbPath]]);
 
-        $thumbnailGeneratorStub = $this->createMock(ThumbnailGeneratorInterface::class);
+        $thumbnailGeneratorStub = $this->createStub(ThumbnailGeneratorInterface::class);
         $thumbnailGeneratorAggregateStub->method('getSupportedGenerator')->willReturn($thumbnailGeneratorStub);
         $thumbnailGeneratorStub->method('getThumbnailsGlob')->willReturnMap([[$mediaFileName, $thumbGlob]]);
 
@@ -60,10 +60,10 @@ class ThumbnailServiceTest extends TestCase
         $vfsRootPath = vfsStream::setup('root', 0777, [])->url();
 
         $sut = $this->getSut(
-            thumbnailResource: $thumbnailResourceMock = $this->createMock(ThumbnailResourceInterface::class),
+            thumbnailResource: $thumbnailResourceMock = $this->createStub(ThumbnailResourceInterface::class),
             fileSystemService: $fileSystemSpy = $this->createMock(FileSystemServiceInterface::class),
-            tgAgt: $thumbnailGeneratorAggregateMock = $this->createMock(ThumbnailGeneratorAggregateInterface::class),
-            imageResource: $mediaResourceMock = $this->createMock(MediaResourceInterface::class),
+            tgAgt: $thumbnailGeneratorAggregateMock = $this->createStub(ThumbnailGeneratorAggregateInterface::class),
+            imageResource: $mediaResourceMock = $this->createStub(MediaResourceInterface::class),
         );
 
         $folderName = 'someFolderName';

@@ -20,7 +20,7 @@ class MediaDataExtensionTest extends TestCase
     #[Test]
     public function twigFunctionsAreRegistered(): void
     {
-        $containerMock = $this->createMock(ContainerInterface::class);
+        $containerMock = $this->createStub(ContainerInterface::class);
         $containerMock->method('get')
             ->willReturnMap([[
                 MediaDataLogicInterface::class,

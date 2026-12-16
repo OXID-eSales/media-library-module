@@ -25,7 +25,7 @@ class ModuleSettingsTest extends TestCase
     public function getAlternativeImageUrl(): void
     {
         $sut = $this->getSut(
-            moduleSettingService: $settingService = $this->createMock(ModuleSettingServiceInterface::class)
+            moduleSettingService: $settingService = $this->createStub(ModuleSettingServiceInterface::class)
         );
 
         $expectedResult = uniqid();
@@ -43,7 +43,7 @@ class ModuleSettingsTest extends TestCase
     public function getAllowedExtensions(): void
     {
         $sut = $this->getSut(
-            moduleSettingService: $settingService = $this->createMock(ModuleSettingServiceInterface::class)
+            moduleSettingService: $settingService = $this->createStub(ModuleSettingServiceInterface::class)
         );
 
         $settingService->method('getString')

@@ -45,7 +45,7 @@ class NamingServiceTest extends TestCase
             'c' => 'b'
         ];
 
-        $languageStub = $this->createMock(LanguageInterface::class);
+        $languageStub = $this->createStub(LanguageInterface::class);
         $languageStub->method('getSeoReplaceChars')->willReturn($exampleTranslation);
 
         $sut = $this->getSut(

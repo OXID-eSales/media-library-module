@@ -12,17 +12,19 @@ namespace OxidEsales\MediaLibrary\Tests\Integration\Language\Controller;
 use OxidEsales\MediaLibrary\Language\Controller\MediaLangJs;
 use OxidEsales\MediaLibrary\Language\Core\LanguageInterface;
 use OxidEsales\MediaLibrary\Transput\ResponseInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 
 #[CoversClass(MediaLangJs::class)]
 class MediaLangJsTest extends \PHPUnit\Framework\TestCase
 {
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function initRespondsWithTranslationsAsJavaScript(): void
     {
         $exampleLanguageKeys = ['key' => 'value'];
-        $languageMock = $this->createMock(LanguageInterface::class);
+        $languageMock = $this->createStub(LanguageInterface::class);
         $languageMock->method('getAdminLanguageStringsArray')->willReturn($exampleLanguageKeys);
 
         $responseSpy = $this->createMock(ResponseInterface::class);

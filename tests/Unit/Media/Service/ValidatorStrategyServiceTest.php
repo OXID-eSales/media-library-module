@@ -29,7 +29,7 @@ class ValidatorStrategyServiceTest extends TestCase
         $fileNameValidatorChain = $this->createStub(FileNameValidatorChainInterface::class);
         $directoryNameValidatorChain = $this->createStub(DirectoryNameValidatorChainInterface::class);
 
-        $mediaServiceMock = $this->createMock(MediaServiceInterface::class);
+        $mediaServiceMock = $this->createStub(MediaServiceInterface::class);
 
         $sut = $this->getSut(
             mediaService: $mediaServiceMock,
@@ -54,7 +54,7 @@ class ValidatorStrategyServiceTest extends TestCase
         $fileNameValidatorChain = $this->createStub(FileNameValidatorChainInterface::class);
         $directoryNameValidatorChain = $this->createStub(DirectoryNameValidatorChainInterface::class);
 
-        $mediaServiceMock = $this->createMock(MediaServiceInterface::class);
+        $mediaServiceMock = $this->createStub(MediaServiceInterface::class);
 
         $sut = $this->getSut(
             mediaService: $mediaServiceMock,

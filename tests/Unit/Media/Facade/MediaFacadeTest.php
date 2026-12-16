@@ -44,7 +44,7 @@ class MediaFacadeTest extends TestCase
     {
         $id = uniqid('mediaId');
 
-        $repositoryMock = $this->createMock(PreloadMediaRepositoryInterface::class);
+        $repositoryMock = $this->createStub(PreloadMediaRepositoryInterface::class);
         $repositoryMock->method('getMediaById')
             ->willReturnMap([[$id, $mediaStub = $this->createStub(MediaInterface::class)]]);
 
@@ -67,11 +67,11 @@ class MediaFacadeTest extends TestCase
     {
         $id = uniqid('mediaId');
 
-        $repositoryMock = $this->createMock(PreloadMediaRepositoryInterface::class);
+        $repositoryMock = $this->createStub(PreloadMediaRepositoryInterface::class);
         $repositoryMock->method('getMediaById')
             ->willReturnMap([[$id, $mediaStub = $this->createStub(MediaInterface::class)]]);
 
-        $mediaObjectResourceMock = $this->createMock(MediaObjectResourceInterface::class);
+        $mediaObjectResourceMock = $this->createStub(MediaObjectResourceInterface::class);
         $mediaObjectResourceMock->method('getUrlToMedia')
             ->willReturnMap([[$mediaStub, $exampleUrl = uniqid('mediaUrl')]]);
 

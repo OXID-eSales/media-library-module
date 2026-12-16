@@ -16,6 +16,7 @@ use OxidEsales\MediaLibrary\Transput\RequestData\AddFolderRequestInterface;
 use OxidEsales\MediaLibrary\Transput\ResponseInterface;
 use OxidEsales\MediaLibrary\Validation\Exception\ValidationFailedException;
 use OxidEsales\MediaLibrary\Validation\Service\DirectoryNameValidatorChainInterface;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MediaController::class)]
 class MediaControllerAddFolderTest extends TestCase
 {
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function addFolderSuccess(): void
     {
@@ -38,7 +40,7 @@ class MediaControllerAddFolderTest extends TestCase
             fileType: 'directory'
         );
 
-        $folderServiceMock = $this->createMock(FolderServiceInterface::class);
+        $folderServiceMock = $this->createStub(FolderServiceInterface::class);
         $folderServiceMock->method('createCustomDir')->willReturnMap([[$folderName, $newMediaItem]]);
 
         $responseSpy = $this->createMock(ResponseInterface::class);
@@ -60,10 +62,11 @@ class MediaControllerAddFolderTest extends TestCase
         $sut->addFolder();
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     #[Test]
     public function validationExceptionTriggersErrorResponseDuringAddFolder(): void
     {
-        $validationMock = $this->createMock(DirectoryNameValidatorChainInterface::class);
+        $validationMock = $this->createStub(DirectoryNameValidatorChainInterface::class);
         $sut = $this->getSut(
             response: $responseSpy = $this->createMock(ResponseInterface::class),
             directoryNameValidatorChain: $validationMock,
