@@ -51,6 +51,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 - `DocumentNameValidatorChain` now implements `DirectoryNameValidatorChainInterface` and `FileNameValidatorChainInterface`, matching the service ids it is registered under
 
+## [6.0.1] - Unreleased
+
+### Changed
+- Committed `package-lock.json` to pin JS development dependencies
+
 ## [6.0.0] - 2026-10-08
 
 ### Added
